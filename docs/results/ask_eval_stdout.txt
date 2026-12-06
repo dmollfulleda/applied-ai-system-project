@@ -1,0 +1,19 @@
+ASK EVALUATION
+cases: 58   passed: 58   failed: 0   score: 100.0%
+mean confidence on answered questions: 0.85
+
+  lookup             14/14 PASS
+  listing            10/10 PASS
+  history_gaps        3/3  PASS
+  free_text           4/4  PASS
+  no_evidence         3/3  PASS
+  unreviewed_hidden   3/3  PASS
+  guardrails         12/12 PASS
+  malformed           5/5  PASS
+  self_check          4/4  PASS
+
+retrieval of expected records on 17 natural questions (33 expected hits):
+  question typed into the keyword box (before): 0/33 = 0%
+  Ask (after):                                  33/33 = 100%
+wrote docs/results/ask_eval.md, ask_eval.json, ask_traces.json
+wrote docs/ai_interactions.md

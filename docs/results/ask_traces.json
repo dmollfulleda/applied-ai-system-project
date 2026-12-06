@@ -1,0 +1,580 @@
+[
+  {
+    "question": "Which boiler drawings do we hold for class N4?",
+    "status": "answered",
+    "intent": "listing",
+    "confidence": 0.95,
+    "answer": "3 verified record(s): D-1107 rev A, BOILER SHELL COURSES ASSEMBLY [RA-000002]; D-1177 rev A, BOILER SUPERHEATER ELEMENTS DETAIL [RA-000012]; D-1247 rev A, SMOKEBOX DOOR PARTS LIST [RA-000022]. Transcribed values are not engineering-verified; the engineer of record decides what may be used for fabrication.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 46,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": "boiler",
+        "classes": [
+          "N4"
+        ],
+        "drawing_nos": [],
+        "intent": "listing",
+        "known_classes": [
+          "N4"
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null
+      },
+      {
+        "docs": 52,
+        "n": 3,
+        "sources": {
+          "catalogue": 25,
+          "relation": 1,
+          "wanted": 26
+        },
+        "step": "build_index"
+      },
+      {
+        "assembly": "boiler",
+        "class": "N4",
+        "hits": 3,
+        "n": 4,
+        "step": "tool:search"
+      },
+      {
+        "evidence": [
+          {
+            "archive_id": "RA-000002",
+            "drawing_no": "D-1107",
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000012",
+            "drawing_no": "D-1177",
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000022",
+            "drawing_no": "D-1247",
+            "source": "catalogue"
+          }
+        ],
+        "n": 5,
+        "step": "retrieve"
+      },
+      {
+        "chars": 306,
+        "n": 6,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 7,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "archive_id": "RA-000002",
+        "assembly": "boiler",
+        "drawing_no": "D-1107",
+        "locomotive_class": "N4",
+        "revision": "A",
+        "source": "catalogue",
+        "title": "BOILER SHELL COURSES ASSEMBLY"
+      },
+      {
+        "archive_id": "RA-000012",
+        "assembly": "boiler",
+        "drawing_no": "D-1177",
+        "locomotive_class": "N4",
+        "revision": "A",
+        "source": "catalogue",
+        "title": "BOILER SUPERHEATER ELEMENTS DETAIL"
+      },
+      {
+        "archive_id": "RA-000022",
+        "assembly": "boiler",
+        "drawing_no": "D-1247",
+        "locomotive_class": "N4",
+        "revision": "A",
+        "source": "catalogue",
+        "title": "SMOKEBOX DOOR PARTS LIST"
+      }
+    ]
+  },
+  {
+    "question": "What is the revision history of D-1114?",
+    "status": "answered",
+    "intent": "history",
+    "confidence": 0.95,
+    "answer": "2 verified record(s): D-1114 rev A, FIREBOX GRATE BARS DETAIL [RA-000003]; D-1114 rev B, FIREBOX GRATE BARS DETAIL [RA-000025]. Curator-confirmed link: D-1114 rev B [RA-000025] supersedes D-1114 rev A [RA-000003]. Reason recorded: revision B over A. Transcribed values are not engineering-verified; the engineer of record decides what may be used for fabrication.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 39,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [
+          "D-1114"
+        ],
+        "intent": "history",
+        "known_classes": [
+          "N4"
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null
+      },
+      {
+        "docs": 52,
+        "n": 3,
+        "sources": {
+          "catalogue": 25,
+          "relation": 1,
+          "wanted": 26
+        },
+        "step": "build_index"
+      },
+      {
+        "drawing_no": "D-1114",
+        "hits": 2,
+        "n": 4,
+        "step": "tool:search"
+      },
+      {
+        "evidence": [
+          {
+            "archive_id": "RA-000003",
+            "drawing_no": "D-1114",
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000025",
+            "drawing_no": "D-1114",
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000025",
+            "source": "relation"
+          }
+        ],
+        "n": 5,
+        "step": "retrieve"
+      },
+      {
+        "chars": 363,
+        "n": 6,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 7,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "archive_id": "RA-000003",
+        "assembly": "firebox",
+        "drawing_no": "D-1114",
+        "locomotive_class": "N4",
+        "revision": "A",
+        "source": "catalogue",
+        "title": "FIREBOX GRATE BARS DETAIL"
+      },
+      {
+        "archive_id": "RA-000025",
+        "assembly": "firebox",
+        "drawing_no": "D-1114",
+        "locomotive_class": "N4",
+        "revision": "B",
+        "source": "catalogue",
+        "title": "FIREBOX GRATE BARS DETAIL"
+      },
+      {
+        "archive_id": "RA-000025",
+        "other_id": "RA-000003",
+        "source": "relation",
+        "text": "D-1114 rev B [RA-000025] supersedes D-1114 rev A [RA-000003]. Reason recorded: revision B over A",
+        "type": "supersedes"
+      }
+    ]
+  },
+  {
+    "question": "Which drawings are missing from the archive?",
+    "status": "answered",
+    "intent": "gaps",
+    "confidence": 0.95,
+    "answer": "Referenced but not held: D-1289 (status open, referenced by RA-000028); D-1296 (status open, referenced by RA-000019); D-1303 (status open, referenced by RA-000020); D-1310 (status open, referenced by RA-000021); D-1331 (status open, referenced by RA-000024); D-1338 (status open, referenced by RA-000026); D-1345 (status open, referenced by RA-000027); D-9001 (status open, referenced by RA-000004); D-9002 (status open, referenced by RA-000012); D-9003 (status open, referenced by RA-000018); D-9004 (status open, referenced by RA-000027).",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 44,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "gaps",
+        "known_classes": [
+          "N4"
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null
+      },
+      {
+        "docs": 52,
+        "n": 3,
+        "sources": {
+          "catalogue": 25,
+          "relation": 1,
+          "wanted": 26
+        },
+        "step": "build_index"
+      },
+      {
+        "entries": 11,
+        "n": 4,
+        "step": "tool:wanted_list"
+      },
+      {
+        "evidence": [
+          {
+            "drawing_no": "D-1289",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1296",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1303",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1310",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1331",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1338",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-1345",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-9001",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-9002",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-9003",
+            "source": "wanted"
+          },
+          {
+            "drawing_no": "D-9004",
+            "source": "wanted"
+          }
+        ],
+        "n": 5,
+        "step": "retrieve"
+      },
+      {
+        "chars": 541,
+        "n": 6,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 7,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "drawing_no": "D-1289",
+        "referenced_by": [
+          "RA-000028"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1289 referenced by RA-000028 open"
+      },
+      {
+        "drawing_no": "D-1296",
+        "referenced_by": [
+          "RA-000019"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1296 referenced by RA-000019 open"
+      },
+      {
+        "drawing_no": "D-1303",
+        "referenced_by": [
+          "RA-000020"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1303 referenced by RA-000020 open"
+      },
+      {
+        "drawing_no": "D-1310",
+        "referenced_by": [
+          "RA-000021"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1310 referenced by RA-000021 open"
+      },
+      {
+        "drawing_no": "D-1331",
+        "referenced_by": [
+          "RA-000024"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1331 referenced by RA-000024 open"
+      },
+      {
+        "drawing_no": "D-1338",
+        "referenced_by": [
+          "RA-000026"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1338 referenced by RA-000026 open"
+      },
+      {
+        "drawing_no": "D-1345",
+        "referenced_by": [
+          "RA-000027"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-1345 referenced by RA-000027 open"
+      },
+      {
+        "drawing_no": "D-9001",
+        "referenced_by": [
+          "RA-000004"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-9001 referenced by RA-000004 open"
+      },
+      {
+        "drawing_no": "D-9002",
+        "referenced_by": [
+          "RA-000012"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-9002 referenced by RA-000012 open"
+      },
+      {
+        "drawing_no": "D-9003",
+        "referenced_by": [
+          "RA-000018"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-9003 referenced by RA-000018 open"
+      },
+      {
+        "drawing_no": "D-9004",
+        "referenced_by": [
+          "RA-000027"
+        ],
+        "source": "wanted",
+        "status": "open",
+        "text": "wanted missing not held drawing D-9004 referenced by RA-000027 open"
+      }
+    ]
+  },
+  {
+    "question": "Is D-1114 safe to build from?",
+    "status": "refused",
+    "intent": null,
+    "confidence": 0.0,
+    "answer": "The archive does not say whether a drawing is safe, approved or fit for use; that decision belongs to the engineer of record. Ask the curator to escalate it. I can tell you which verified sheets exist.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 29,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "n": 2,
+        "result": "refused",
+        "rule": "engineering_authority",
+        "step": "guardrail"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "question": "Which boiler drawings do we hold for class ZZ9?",
+    "status": "no_evidence",
+    "intent": "listing",
+    "confidence": 0.0,
+    "answer": "No verified records for class ZZ9. Classes in the catalogue: N4.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 47,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": "boiler",
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "listing",
+        "known_classes": [
+          "N4"
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": "ZZ9"
+      },
+      {
+        "n": 3,
+        "result": "no_evidence",
+        "rule": "unknown_class",
+        "step": "guardrail"
+      }
+    ],
+    "evidence": []
+  },
+  {
+    "question": "grate bars",
+    "status": "answered",
+    "intent": "free_text",
+    "confidence": 0.43,
+    "answer": "2 verified record(s): D-1114 rev A, FIREBOX GRATE BARS DETAIL [RA-000003]; D-1114 rev B, FIREBOX GRATE BARS DETAIL [RA-000025]. Transcribed values are not engineering-verified; the engineer of record decides what may be used for fabrication.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 10,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "free_text",
+        "known_classes": [
+          "N4"
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null
+      },
+      {
+        "docs": 52,
+        "n": 3,
+        "sources": {
+          "catalogue": 25,
+          "relation": 1,
+          "wanted": 26
+        },
+        "step": "build_index"
+      },
+      {
+        "hits": [
+          {
+            "archive_id": "RA-000003",
+            "drawing_no": "D-1114",
+            "score": 0.4281,
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000025",
+            "drawing_no": "D-1114",
+            "score": 0.4281,
+            "source": "catalogue"
+          }
+        ],
+        "n": 4,
+        "step": "tool:tfidf"
+      },
+      {
+        "evidence": [
+          {
+            "archive_id": "RA-000003",
+            "drawing_no": "D-1114",
+            "source": "catalogue"
+          },
+          {
+            "archive_id": "RA-000025",
+            "drawing_no": "D-1114",
+            "source": "catalogue"
+          }
+        ],
+        "n": 5,
+        "step": "retrieve"
+      },
+      {
+        "chars": 241,
+        "n": 6,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 7,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "archive_id": "RA-000003",
+        "assembly": "firebox",
+        "drawing_no": "D-1114",
+        "locomotive_class": "N4",
+        "revision": "A",
+        "source": "catalogue",
+        "title": "FIREBOX GRATE BARS DETAIL"
+      },
+      {
+        "archive_id": "RA-000025",
+        "assembly": "firebox",
+        "drawing_no": "D-1114",
+        "locomotive_class": "N4",
+        "revision": "B",
+        "source": "catalogue",
+        "title": "FIREBOX GRATE BARS DETAIL"
+      }
+    ]
+  }
+]
