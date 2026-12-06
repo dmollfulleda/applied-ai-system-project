@@ -1,0 +1,248 @@
+{
+  "date": "2026-11-12",
+  "python": "3.13.18",
+  "model_id": "tesseract-5.3.4",
+  "prompt_version": "tb-ocr-v1",
+  "sheets": 78,
+  "fr02": {
+    "poor_total": 10,
+    "poor_flagged": 10,
+    "good_total": 68,
+    "good_wrongly_flagged": 0
+  },
+  "per_field": {
+    "drawing_no": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 96.0,
+      "correct_of_all_pct": 96.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 2,
+      "wrong": 2
+    },
+    "title": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "railroad_works": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "locomotive_class": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "date": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "revision": {
+      "present_pct": 96.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 96.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "scale": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "drawn_by": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "checked_by": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "drawing_type": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 100.0,
+      "correct_of_all_pct": 100.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 0,
+      "wrong": 0
+    },
+    "assembly": {
+      "present_pct": 100.0,
+      "correct_of_present_pct": 94.0,
+      "correct_of_all_pct": 94.0,
+      "region_pct": 100.0,
+      "wrong_but_flagged": 3,
+      "wrong": 3
+    }
+  },
+  "assembly_confusion": {
+    "general_arrangement": {
+      "general_arrangement": 5
+    },
+    "boiler": {
+      "boiler": 5
+    },
+    "firebox": {
+      "firebox": 5
+    },
+    "cylinders": {
+      "cylinders": 5
+    },
+    "frames": {
+      "frames": 4,
+      "boiler": 1
+    },
+    "valve_gear": {
+      "valve_gear": 5
+    },
+    "running_gear": {
+      "running_gear": 5
+    },
+    "tender": {
+      "tender": 4,
+      "frames": 1
+    },
+    "appliances": {
+      "appliances": 5
+    },
+    "piping": {
+      "piping": 4,
+      "boiler": 1
+    }
+  },
+  "nfr05": {
+    "drawing_no": {
+      "measured": 96.0,
+      "target": 90,
+      "met": true
+    },
+    "locomotive_class": {
+      "measured": 100.0,
+      "target": 85,
+      "met": true
+    },
+    "assembly": {
+      "measured": 94.0,
+      "target": 85,
+      "met": true
+    }
+  },
+  "errors": [
+    [
+      "base_01_D-1107.png",
+      "drawing_no",
+      "D-11",
+      "D-1107",
+      [
+        "drawing_no_format"
+      ]
+    ],
+    [
+      "base_16_D-1212.png",
+      "drawing_no",
+      "D-12",
+      "D-1212",
+      [
+        "drawing_no_format"
+      ]
+    ],
+    [
+      "base_27_D-1289.png",
+      "assembly",
+      "frames",
+      "tender",
+      [
+        "low_confidence"
+      ]
+    ],
+    [
+      "base_29_D-1303.png",
+      "assembly",
+      "boiler",
+      "piping",
+      [
+        "low_confidence"
+      ]
+    ],
+    [
+      "base_44_D-1408.png",
+      "assembly",
+      "boiler",
+      "frames",
+      [
+        "low_confidence"
+      ]
+    ]
+  ],
+  "fr05": {
+    "transcribed_rows": 124
+  },
+  "fr06": {
+    "duplicates_seeded": 8,
+    "duplicates_linked": 8,
+    "revision_pairs_seeded": 6,
+    "revision_pairs_linked": 5,
+    "relations_total": 15,
+    "relations_auto_accepted": 0,
+    "unexpected_links": 0
+  },
+  "fr08": {
+    "class_conflicts_seeded": 2,
+    "class_conflicts_in_queue": 2,
+    "number_conflicts_seeded": 2,
+    "number_conflicts_in_queue": 2
+  },
+  "fr07": {
+    "expected": [
+      "D-9001",
+      "D-9002",
+      "D-9003",
+      "D-9004",
+      "D-9005",
+      "D-9006"
+    ],
+    "found": [
+      "D-1212",
+      "D-9001",
+      "D-9002",
+      "D-9003",
+      "D-9004",
+      "D-9005",
+      "D-9006"
+    ],
+    "missed": [],
+    "spurious": [
+      "D-1212"
+    ]
+  },
+  "nfr10": {
+    "extract_seconds_mean": 0.64,
+    "extract_seconds_max": 0.8,
+    "target_max": 60
+  }
+}
