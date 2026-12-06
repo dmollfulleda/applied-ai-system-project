@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roundhouse Archive — workbench</title>
+<style>
+  :root { --bg:#f6f4ee; --card:#fff; --ink:#1d2430; --muted:#5b6575; --line:#d9d4c7; --accent:#8a3b12;
+          --ok:#1d6b3a; --warn:#9a6a00; --bad:#a32020; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#2b2118; color:#f3e9d8; padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  header label { font-size:13px; }
+  header input, header select { font:inherit; padding:3px 6px; }
+  nav { display:flex; gap:4px; padding:8px 16px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav button { font:inherit; border:1px solid var(--line); border-bottom:none; background:#ebe6d9; padding:6px 14px; cursor:pointer; border-radius:6px 6px 0 0; }
+  nav button.on { background:var(--card); font-weight:600; }
+  main { padding:16px; max-width:1100px; margin:0 auto; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > * { flex:1 1 220px; }
+  label.f { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  input[type=text], input[type=file], select, textarea { width:100%; font:inherit; padding:6px; border:1px solid var(--line); border-radius:4px; }
+  button.act { font:inherit; padding:6px 12px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:4px; cursor:pointer; }
+  button.alt { background:#fff; color:var(--accent); }
+  button.bad { background:var(--bad); border-color:var(--bad); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eee; margin-right:4px; }
+  .pill.cand { background:#fff1c2; color:var(--warn); } .pill.ok { background:#d6f0de; color:var(--ok); }
+  .pill.bad { background:#f7d6d6; color:var(--bad); }
+  .crop { max-width:100%; border:1px solid var(--line); cursor:zoom-in; background:#fff; }
+  .crop.zoom { cursor:zoom-out; transform:scale(1.6); transform-origin:left top; }
+  .cropbox { overflow:auto; max-height:260px; }
+  table { border-collapse:collapse; width:100%; } th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .muted { color:var(--muted); } .msg { margin:8px 0; padding:8px; border-radius:4px; background:#eef3fb; white-space:pre-wrap; }
+  .msg.err { background:#fbeaea; }
+  .banner { background:#fff5d6; border:1px solid #e6cf85; padding:8px 12px; border-radius:6px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Roundhouse Archive <span class="muted" style="color:#c9b99f">v{{ version }}</span></h1>
+  <label>User <input id="user" value="curator1" size="12"></label>
+  <label>Role <select id="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+  <span style="font-size:12px;color:#c9b99f">Prototype identity (headers). Not real authentication.</span>
+</header>
+<nav id="tabs">
+  <button data-t="intake" class="on">Intake</button><button data-t="review">Review queue</button>
+  <button data-t="search">Search</button><button data-t="packages">Packages</button>
+  <button data-t="wanted">Wanted list</button><button data-t="eng">Engineer</button>
+</nav>
+<main>
+<div id="msg"></div>
+
+<section id="intake" class="on">
+  <div class="card"><h3>Register a scan</h3>
+    <form id="intakeForm">
+      <div class="row">
+        <label class="f">Scan (PNG, TIFF, JPEG, PDF)<input type="file" name="file" required></label>
+        <label class="f">Source holder<input type="text" name="source_holder" required></label>
+        <label class="f">Collection<input type="text" name="collection" required></label>
+        <label class="f">Accession no.<input type="text" name="accession_no" required></label>
+      </div>
+      <div class="row">
+        <label class="f">Rights statement<input type="text" name="rights_statement" required></label>
+        <label class="f">Rights class<select name="rights_class">
+          <option value="public_domain">public_domain</option><option value="permission_granted">permission_granted</option>
+          <option value="in_copyright">in_copyright</option><option value="restricted">restricted</option></select></label>
+        <label class="f">Replaces (Archive ID, optional)<input type="text" name="replaces"></label>
+      </div>
+      <button class="act" type="submit">Register</button>
+    </form>
+  </div>
+  <div class="card"><h3>Items <button class="act alt" id="refreshItems" type="button">Refresh</button></h3><div id="items"></div></div>
+</section>
+
+<section id="review">
+  <div class="banner">Compare each value with its source crop. Nothing reaches search or a package until you accept it.
+    Parts and dimensions are transcriptions and never become engineering-verified here.</div>
+  <button class="act alt" id="refreshQueue">Reload queue</button> <label class="muted"><input type="checkbox" id="qAll"> include all candidate rows</label>
+  <div id="queue"></div>
+</section>
+
+<section id="search">
+  <div class="card"><form id="searchForm"><div class="row">
+    <label class="f">Class<input type="text" name="class"></label>
+    <label class="f">Assembly<input type="text" name="assembly" placeholder="valve_gear"></label>
+    <label class="f">Component<input type="text" name="component"></label>
+    <label class="f">Drawing no.<input type="text" name="drawing_no"></label>
+    <label class="f">Keyword<input type="text" name="q"></label></div>
+    <label class="muted"><input type="checkbox" name="include_candidates"> include unreviewed candidates (labelled)</label><br>
+    <button class="act" type="submit">Search</button></form></div>
+  <div id="results"></div>
+</section>
+
+<section id="packages">
+  <div class="card"><form id="pkgForm"><div class="row">
+    <label class="f">Class<input type="text" name="class" required></label>
+    <label class="f">Assembly<input type="text" name="assembly" required placeholder="valve_gear"></label></div>
+    <button class="act" type="submit">Draft package</button></form></div>
+  <div id="pkg"></div>
+</section>
+
+<section id="wanted"><button class="act alt" id="refreshWanted">Reload</button><div id="wantedList"></div></section>
+
+<section id="eng"><button class="act alt" id="refreshEng">Reload pending questions</button><div id="engList"></div></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hdr = () => ({"X-User": $("#user").value, "X-Role": $("#role").value});
+function note(text, err) { $("#msg").innerHTML = text ? `<div class="msg ${err ? "err" : ""}">${esc(text)}</div>` : ""; }
+async function api(path, opts = {}) {
+  const o = {...opts, headers: {...hdr(), ...(opts.headers || {})}};
+  if (o.json) { o.body = JSON.stringify(o.json); o.headers["Content-Type"] = "application/json"; o.method = o.method || "POST"; }
+  const r = await fetch(path, o);
+  const ct = r.headers.get("content-type") || "";
+  const body = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error((body.error ? body.error + ": " : "") + (body.message || r.status) +
+                              (body.problems ? "\n- " + body.problems.join("\n- ") : ""));
+  return body;
+}
+async function imgUrl(path) {
+  const r = await fetch(path, {headers: hdr()}); if (!r.ok) return null;
+  return URL.createObjectURL(await r.blob());
+}
+const guard = fn => async (...a) => { try { note(""); await fn(...a); } catch (e) { note(e.message, true); } };
+
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $("#" + b.dataset.t).classList.add("on");
+});
+const saved = sessionStorage.getItem("rh"); if (saved) { const s = JSON.parse(saved); $("#user").value = s.u; $("#role").value = s.r; }
+[$("#user"), $("#role")].forEach(e => e.onchange = () => sessionStorage.setItem("rh", JSON.stringify({u: $("#user").value, r: $("#role").value})));
+
+$("#intakeForm").onsubmit = guard(async ev => {
+  ev.preventDefault();
+  const r = await api("/items", {method: "POST", body: new FormData(ev.target)});
+  note(`Registered ${r.archive_id} — ${r.state} (legibility ${r.legibility}). sha256 ${r.sha256.slice(0, 12)}…`);
+  loadItems();
+});
+async function loadItems() {
+  const items = await api("/items");
+  $("#items").innerHTML = items.length ? `<table><tr><th>ID</th><th>File</th><th>State</th><th>Legibility</th><th>Rights</th><th></th></tr>` +
+    items.map(i => `<tr><td>${esc(i.archive_id)}</td><td>${esc(i.orig_filename)}</td><td><span class="pill">${esc(i.state)}</span></td>
+      <td>${i.legibility ?? ""}</td><td>${esc(i.rights_class)}</td>
+      <td>${["PREPARED", "EXTRACTION_FAILED"].includes(i.state) ? `<button class="act" data-x="${esc(i.archive_id)}">Extract</button>` : ""}</td></tr>`).join("") + "</table>" : "<span class='muted'>No items yet.</span>";
+  document.querySelectorAll("[data-x]").forEach(b => b.onclick = guard(async () => {
+    b.disabled = true; note("Extracting…");
+    const r = await api(`/items/${b.dataset.x}/extract`, {method: "POST"}); note(`${b.dataset.x}: ${r.state}`); loadItems();
+  }));
+}
+$("#refreshItems").onclick = guard(loadItems);
+
+async function loadQueue() {
+  const q = await api("/review/queue" + ($("#qAll").checked ? "?all=1" : ""));
+  const box = $("#queue"); box.innerHTML = q.length ? "" : "<p class='muted'>Queue is empty.</p>";
+  for (const f of q) {
+    const div = document.createElement("div"); div.className = "card";
+    div.innerHTML = `<div class="row"><div class="cropbox"><img class="crop" alt="source crop for ${esc(f.name)}"></div>
+      <div><b>${esc(f.name)}</b> <span class="muted">${esc(f.archive_id)} · field ${f.field_id}</span><br>
+      <span class="pill cand">${esc(f.status)}</span><span class="pill">conf ${f.confidence ?? "—"}</span>
+      ${f.flags.map(x => `<span class="pill bad">${esc(x)}</span>`).join("")}
+      ${f.label ? `<div class="muted">${esc(f.label)}</div>` : ""}
+      <label class="f">Value<input type="text" class="val" value="${esc(f.value)}"></label>
+      <label class="f">Reason (needed unless accepting)<input type="text" class="why"></label>
+      <button class="act" data-a="accept">Accept</button> <button class="act alt" data-a="correct">Correct</button>
+      <button class="act bad" data-a="reject">Reject</button> <button class="act alt" data-a="needs_info">Needs info</button>
+      <button class="act alt" data-a="escalate">Ask engineer</button></div></div>`;
+    box.appendChild(div);
+    imgUrl(f.crop_url).then(u => { const im = div.querySelector("img"); if (u) im.src = u; else im.alt = "(no crop available)"; });
+    div.querySelector("img").onclick = e => e.target.classList.toggle("zoom");
+    div.querySelectorAll("[data-a]").forEach(b => b.onclick = guard(async () => {
+      const why = div.querySelector(".why").value, val = div.querySelector(".val").value, a = b.dataset.a;
+      if (a === "escalate") { await api("/escalations", {json: {field_id: f.field_id, question: why}}); note("Sent to the engineer of record."); }
+      else { const r = await api(`/fields/${f.field_id}/review`, {json: {action: a, new_value: val, reason: why}}); note(`Saved. Item is now ${r.item_state}.`); }
+      loadQueue();
+    }));
+  }
+}
+$("#refreshQueue").onclick = guard(loadQueue); $("#qAll").onchange = guard(loadQueue);
+
+$("#searchForm").onsubmit = guard(async ev => {
+  ev.preventDefault();
+  const p = new URLSearchParams(); new FormData(ev.target).forEach((v, k) => { if (v) p.set(k, v === "on" ? "1" : v); });
+  const rs = await api("/search?" + p);
+  $("#results").innerHTML = rs.length ? rs.map(r => `<div class="card"><b>${esc(r.drawing_no)}</b> ${r.revision ? "rev " + esc(r.revision) : ""} — ${esc(r.title)}
+    <span class="pill">${esc(r.archive_id)}</span><span class="pill ${r.contains_candidates ? "cand" : "ok"}">${r.contains_candidates ? "contains candidates" : "verified"}</span>
+    <div class="muted">${esc(r.locomotive_class)} · ${esc(r.assembly)} · ${esc(r.source_holder)}</div>
+    <table>${r.citations.map(c => `<tr><td>${esc(c.field)}</td><td>${esc(c.value)}</td>
+      <td class="muted">${c.region ? `p${c.region.page} (${c.region.x.toFixed(2)}, ${c.region.y.toFixed(2)})` : "no region"}</td>
+      <td>${esc(c.label || "")}</td></tr>`).join("")}</table></div>`).join("") : "<p class='muted'>No verified records match.</p>";
+});
+
+function showPkg(p) {
+  $("#pkg").innerHTML = `<div class="card"><b>Package ${p.package_id}</b> <span class="pill ${p.state === "released" ? "ok" : "cand"}">${esc(p.state)}</span>
+    <p>${esc(p.finding_aid)}</p><table><tr><th>Drawing</th><th>Rev</th><th>Title</th><th>Cites</th></tr>
+    ${p.lines.map(l => `<tr><td>${esc(l.drawing_no)}</td><td>${esc(l.revision || "")}</td><td>${esc(l.title)}</td>
+      <td>${esc(l.archive_id)} p${l.region.page} (${l.region.x.toFixed(2)}, ${l.region.y.toFixed(2)})</td></tr>`).join("")}</table>
+    <h4>Gaps</h4>${p.gaps.length ? p.gaps.map(g => `<div>${esc(g.drawing_no)} — ${esc(g.kind.replace("_", " "))} ${g.referenced_by ? "(from " + esc(g.referenced_by) + ")" : ""}</div>`).join("") : "<span class='muted'>none</span>"}
+    ${p.state === "draft" ? `<p><button class="act" id="rel">Release to shop</button></p>` : ""}</div>`;
+  const b = $("#rel"); if (b) b.onclick = guard(async () => { showPkg(await api(`/packages/${p.package_id}/release`, {method: "POST"})); note("Released."); });
+}
+$("#pkgForm").onsubmit = guard(async ev => {
+  ev.preventDefault(); const f = new FormData(ev.target);
+  showPkg(await api("/packages", {json: {class: f.get("class"), assembly: f.get("assembly")}}));
+});
+
+async function loadWanted() {
+  const w = await api("/wanted");
+  $("#wantedList").innerHTML = w.length ? `<table><tr><th>Drawing</th><th>Status</th><th>Owner</th><th>Referenced by</th></tr>${w.map(x =>
+    `<tr><td>${esc(x.drawing_no)}</td><td>${esc(x.status)}</td><td>${esc(x.owner || "")}</td><td>${esc(x.referenced_by.join(", "))}</td></tr>`).join("")}</table>` : "<p class='muted'>Nothing missing.</p>";
+}
+$("#refreshWanted").onclick = guard(loadWanted);
+
+async function loadEng() {
+  const e = await api("/escalations?pending=1");
+  $("#engList").innerHTML = e.length ? e.map(x => `<div class="card"><b>Field ${x.field_id}</b> — ${esc(x.question)} <span class="muted">(raised by ${esc(x.raised_by)})</span>
+    <label class="f">Your decision<input type="text" id="d${x.escalation_id}"></label>
+    <button class="act" data-e="${x.escalation_id}" data-s="approved_for_use">Approve for use</button>
+    <button class="act bad" data-e="${x.escalation_id}" data-s="not_approved">Not approved</button></div>`).join("") : "<p class='muted'>No pending questions.</p>";
+  document.querySelectorAll("[data-e]").forEach(b => b.onclick = guard(async () => {
+    await api(`/escalations/${b.dataset.e}/decision`, {json: {decision: $("#d" + b.dataset.e).value, engineering_status: b.dataset.s}});
+    note("Decision recorded."); loadEng();
+  }));
+}
+$("#refreshEng").onclick = guard(loadEng);
+</script>
+</body>
+</html>

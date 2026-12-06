@@ -1,0 +1,82 @@
+"""Command line: roundhouse init | serve | ingest | fixity | backup."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import ops, pipeline
+from .config import RIGHTS_CLASSES, Config
+from .db import connect, init_db
+from .errors import RoundhouseError
+from .extraction import get_extractor
+from .preservation import check_fixity
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="roundhouse", description="Roundhouse Archive prototype")
+    p.add_argument("--data", help="data directory (default ./var or $ROUNDHOUSE_DATA)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init", help="create the data folders and database")
+    s = sub.add_parser("serve", help="run the API and workbench")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=5000)
+    g = sub.add_parser("ingest", help="register (and optionally extract) every scan in a folder")
+    g.add_argument("folder")
+    g.add_argument("--source-holder", required=True)
+    g.add_argument("--collection", required=True)
+    g.add_argument("--rights-statement", required=True)
+    g.add_argument("--rights-class", required=True, choices=RIGHTS_CLASSES)
+    g.add_argument("--operator", default="cli")
+    g.add_argument("--extract", action="store_true", help="also run extraction on each prepared item")
+    sub.add_parser("fixity", help="recompute every checksum; exit 1 on any mismatch (run weekly)")
+    sub.add_parser("backup", help="copy database and masters to the backup folder")
+    a = p.parse_args(argv)
+
+    cfg = Config(data_dir=a.data) if a.data else Config()
+    cfg.ensure_dirs()
+    init_db(cfg.db_path)
+    if a.cmd == "init":
+        print(f"initialised {cfg.data_dir}")
+        return 0
+    if a.cmd == "serve":
+        from .app import create_app
+        create_app(cfg).run(host=a.host, port=a.port)
+        return 0
+    conn = connect(cfg.db_path)
+    try:
+        if a.cmd == "fixity":
+            problems = check_fixity(cfg, conn)
+            print(json.dumps({"mismatches": problems}, indent=2))
+            return 1 if problems else 0
+        if a.cmd == "backup":
+            print(ops.backup(cfg, conn))
+            return 0
+        if a.cmd == "ingest":
+            extractor = get_extractor(cfg) if a.extract else None
+            n_ok = n_skip = 0
+            for f in sorted(Path(a.folder).iterdir()):
+                if f.suffix.lower() not in {".png", ".tif", ".tiff", ".jpg", ".jpeg", ".pdf"}:
+                    continue
+                try:
+                    item = pipeline.intake(cfg, conn, a.operator, "Volunteer", f.read_bytes(), f.name,
+                                           a.source_holder, a.collection, f.stem, a.rights_statement, a.rights_class)
+                    line = f"{item['archive_id']} {f.name} -> {item['state']}"
+                    if extractor and item["state"] == "PREPARED":
+                        r = pipeline.run_extraction(cfg, conn, extractor, item["archive_id"], a.operator, "Curator")
+                        line += f" -> {r['state']}"
+                    print(line)
+                    n_ok += 1
+                except RoundhouseError as e:
+                    print(f"SKIP {f.name}: {e.code} {e.message}")
+                    n_skip += 1
+            print(f"{n_ok} registered, {n_skip} skipped")
+            return 0
+    finally:
+        conn.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
