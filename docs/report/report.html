@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roundhouse Archive — Solution Design Report (working draft)</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5a6675; --rule:#cfd6df; --navy:#1f3a5f; --soft:#f2f5f9; --warn:#fff6e0; --warnb:#e0b34a; }
+  @page { size: Letter; margin: 0.8in 0.85in 0.85in 0.85in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; font-size: 10.3pt; line-height: 1.42; color: var(--ink); margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 6pt; color: var(--navy); }
+  h2 { font-size: 14pt; color: var(--navy); margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5px solid var(--navy); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 13pt 0 4pt; color: var(--navy); break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 2.5pt; }
+  .sub { font-size: 12.5pt; color: var(--muted); margin: 0 0 10pt; }
+  .meta { color: var(--muted); font-size: 9.5pt; margin-bottom: 12pt; }
+  .draft { background: var(--warn); border: 1px solid var(--warnb); border-radius: 4px; padding: 8pt 10pt; margin: 8pt 0 12pt; font-size: 9.8pt; }
+  .note { background: var(--soft); border-left: 3px solid var(--navy); padding: 6pt 10pt; margin: 8pt 0 10pt; font-size: 9.8pt; }
+  .todo, .note, .draft { break-inside: avoid; }
+  tr:first-child { break-after: avoid; }
+  .status td:nth-child(1), .status td:nth-child(3) { white-space: nowrap; }
+  .todo { background: var(--warn); border: 1px dashed var(--warnb); padding: 5pt 9pt; margin: 6pt 0 9pt; font-size: 9.6pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9pt; line-height: 1.32; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 4pt 6pt; font-weight: 600; }
+  td { border-bottom: 1px solid var(--rule); padding: 3.5pt 6pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.c { white-space: nowrap; font-weight: 600; }
+  .ok { color:#14633a; font-weight:600; } .part { color:#8a5a00; font-weight:600; } .no { color:#9a2020; font-weight:600; }
+  figure { margin: 8pt 0 10pt; break-inside: avoid; } figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 3pt; }
+  code { font-family: "Liberation Mono", monospace; font-size: 9pt; background: var(--soft); padding: 0 2pt; border-radius: 2px; }
+  pre { font-family: "Liberation Mono", monospace; font-size: 8.8pt; background: var(--soft); padding: 7pt 9pt; border-radius: 4px; margin: 6pt 0 10pt; white-space: pre-wrap; }
+  .cover { margin-bottom: 4pt; }
+  .pb { break-before: page; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="small">CEN 4010 · Principles of Software Engineering · Final Project</div>
+  <h1>Roundhouse Archive</h1>
+  <div class="sub">A Preservation and Cataloguing Bank for Historic Locomotive Drawings and Media</div>
+  <div class="meta">Solution Design Report (updated from Assignment 2) · Author: Diego Clapp · November 2026<br>
+  Repository: <b>[GitHub URL to be added]</b> · Run path: Section 8</div>
+</div>
+
+<div class="draft"><b>Working draft for discussion and feedback. Not a final submission.</b>
+Sections marked <i>not yet done</i> are evidence that has not been collected (stakeholder interview, usability test, timed comparison, real-drawing test). They are shown as open on purpose and are not filled with assumed results.</div>
+
+<h2>1. Executive Summary</h2>
+<p>The record of how steam locomotives were designed and built survives mostly as old media: blueprints, ink-on-linen tracings, diazo prints, photographs and works records held by archives, railway museums, heritage railroads and private collectors. The people who made them are gone and the media are deteriorating. Diazo prints yellow and turn brittle, and sheets used as shop tools are torn and repaired [5]. Groups that depend on them already spend large effort finding and scanning them: the A1 Steam Locomotive Trust examined almost 400 drawings and cross-referenced 300 more before building <i>Tornado</i> [2], and the PRR T1 Trust lists over 1,200 sheets in its drawing program [1]. In a typical small collection, scans end up in shared folders with hand-typed names and no link between a sheet, its revisions, its source or its rights.</p>
+<p><b>The idea has shifted slightly.</b> Assignment 2 described an AI-assisted tool to support restoration and new-build work, including source-cited drawing-set packages for the shop. This report re-frames the project as a <b>data bank for historic media</b>: a secure place to store old designs and media exactly as received, catalogue them, and record where each came from and what is known about it. It <b>does not build anything new</b>. It creates no new designs, drawings, or fabrication data, and everything it returns is a faithful, source-cited record of something that already exists. The underlying design is unchanged: the same pipeline, the same controls, and the same code, now aimed at preservation and retrieval instead of production.</p>
+<p><b>How it works.</b> Each scan is copied once into a write-once store with a checksum. A reader (an offline OCR baseline in the prototype, a vision model as an option) proposes catalogue values, each pointing at the image region it came from. Deterministic rules check them, a curator verifies them beside the source, and only verified records appear in search and in research sets. No automated step can mark anything as fit for engineering use; that stays with a named human role.</p>
+<p><b>Where it stands.</b> A working prototype is implemented (115 automated tests pass) and measured on a generated 78-sheet collection. Those measurements show the design behaves as intended; they are <b>not</b> evidence about real, aged drawings or about a generative model. The stakeholder interview and the human studies are not yet done (Section 9.4).</p>
+
+<h2>2. What Changed Since Assignment 2</h2>
+<h3>2.1 The shift</h3>
+<table>
+<tr><th style="width:19%">Aspect</th><th style="width:38%">Assignment 2</th><th>Final Project (this report)</th></tr>
+<tr><td class="c">Purpose</td><td>AI-assisted cataloguing that supports restoration and new-build work</td><td>A bank that stores, catalogues and records existing historic media; preservation and retrieval first</td></tr>
+<tr><td class="c">Output</td><td>Drawing-set packages for the shop</td><td>Research sets: verified, source-cited lists of existing items (same code; renamed to match the purpose)</td></tr>
+<tr><td class="c">Media in scope</td><td>Engineering drawings</td><td>Drawings (built and tested); photographs and works or build records (designed, not built; see 2.3)</td></tr>
+<tr><td class="c">Primary users</td><td>Curator, shop foreman, engineer of record</td><td>Curator, scanning volunteers, researchers; shop staff and the engineer become read-only consumers of the record</td></tr>
+<tr><td class="c">Success measure</td><td>Fabrication drawing request answered in minutes</td><td>Item found, preserved unchanged, described, and traceable to its source in minutes</td></tr>
+<tr><td class="c">Explicitly out of scope</td><td>Certifying a drawing for fabrication</td><td>Creating any new design, drawing or fabrication data; reconstructing or redrawing sheets; audio and video media</td></tr>
+</table>
+<h3>2.2 What stays the same</h3>
+<ul>
+<li>The canonical Document Intelligence pipeline: register, extract, associate, review, compose, with a governed catalogue behind it.</li>
+<li>Write-once masters with SHA-256 fixity, and models seeing derivatives only.</li>
+<li>Candidate versus verified separation; every field tied to an image region; append-only audit log.</li>
+<li>The rights gate and role-based access. The engineering-authority control (K5) stays as a safeguard: the bank never marks a record as fit for use, and says so on its records.</li>
+</ul>
+<h3>2.3 What this does to the implementation</h3>
+<p>The shift is mostly one of purpose and wording, so the code did not change. Two consequences matter and are stated plainly:</p>
+<ul>
+<li><b>Other media types are not built.</b> The prototype accepts and preserves any PNG, TIFF, JPEG or PDF scan, but its catalogue fields (drawing number, class, assembly and so on) and its extractor are specific to drawing title blocks. Cataloguing a photograph or a ledger page needs a configurable metadata profile per media type. That is the first planned extension, not a finished feature.</li>
+<li><b>The "package" feature is retained but reframed.</b> It is kept because it is a useful retrieval view (latest verified revision of each sheet, known gaps, citations) and because the citation check is one of the project's tested controls.</li>
+</ul>
+<div class="todo"><b>Author to confirm:</b> that "not building new things" means no new designs or fabrication data, and no construction support, as written above; and whether research sets should stay in scope.</div>
+
+<h2>3. Problem Scenario</h2>
+<p>The setting is a heritage railroad, railway museum or archive that holds historic locomotive media. Items arrive in bursts: a donation of rolled prints, a loan, a batch from a state archive. A volunteer scans each item, names the file by hand and saves it to a shared drive; sometimes a spreadsheet row follows. The trigger for retrieval is a request: a researcher, a restoration volunteer or the curator needs a particular sheet, or a new batch has to be checked against what is already held. The consequences are lost volunteer time, repeated handling of fragile originals, uncertainty about which copy is current, and permanent loss when an original decays or the one volunteer who knows the collection leaves.</p>
+<h3>3.1 Stakeholders</h3>
+<table>
+<tr><th style="width:24%">Stakeholder</th><th style="width:36%">Goal</th><th>Role in the bank</th></tr>
+<tr><td>Scanning volunteer</td><td>Capture items once, quickly</td><td>Registers scans with source and rights</td></tr>
+<tr><td>Archivist / curator</td><td>Accurate, complete, findable catalogue</td><td>Reviews candidates, corrects, releases research sets</td></tr>
+<tr><td>Researchers, modelers, public</td><td>Access to material the holder may share</td><td>Search the verified catalogue (Viewer role)</td></tr>
+<tr><td>Shop staff, engineer of record</td><td>Find the right historic sheet; keep safety decisions human</td><td>Read the record; only the Engineer role can set engineering status</td></tr>
+<tr><td>Source holders</td><td>Terms respected, credit given</td><td>Supply originals and the rights statement</td></tr>
+<tr><td>Board / collections committee</td><td>Preservation within a volunteer budget</td><td>Sets rights, access and retention policy</td></tr>
+</table>
+<h3>3.2 Pain points the bank addresses</h3>
+<table>
+<tr><th style="width:6%">ID</th><th style="width:48%">Pain point</th><th>Bank feature that responds</th></tr>
+<tr><td>P1</td><td>Originals re-handled whenever a better scan is needed</td><td>Scan once into a write-once master; work from derivatives</td></tr>
+<tr><td>P2</td><td>No checksum, revision link or provenance</td><td>SHA-256 fixity, duplicate and revision links, required source and rights</td></tr>
+<tr><td>P3</td><td>No index by class, assembly or part</td><td>Verified catalogue and search</td></tr>
+<tr><td>P4</td><td>Knowledge held by one or two volunteers</td><td>Every value and decision recorded with actor, time and reason</td></tr>
+<tr><td>P5</td><td>Superseded or illegible items get used</td><td>Rescan routing, supersession links, verified-only retrieval</td></tr>
+</table>
+<h3>3.3 Evidence of demand</h3>
+<p>Public evidence: the National Railway Museum in York reports roughly one million engineering drawings [3]; the A1 and T1 trusts show groups already investing heavily in locating, scanning and indexing sheets [1][2]; inspection rules that recur on a known schedule keep the need for reliable records alive [4].</p>
+<div class="todo"><b>Discovery interview: not yet done.</b> Interviewee: ______ · Role: ______ · Organization: ______ · Date: ______ · Key observations: ______. A template is in the repository (<code>docs/validation/discovery_interview.md</code>). Direct stakeholder evidence is currently absent and should be added before submission.</div>
+
+<h2>4. Solution Architecture</h2>
+<p>The backbone is the Document Intelligence canonical pipeline, because the inputs are documents and the central risk is an extracted fact becoming separated from its source. From the Knowledge Intelligence pipeline it borrows a governed store and a retrieval API. Two additions are specific to this domain: a preservation store (the scan may be the only surviving copy) and an authority boundary (a machine reading must never become an approved engineering fact).</p>
+
+<figure>
+<svg viewBox="0 0 720 300" width="100%" role="img" aria-label="Pipeline architecture">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3a5f"/></marker></defs>
+  <g font-family="Liberation Sans, Arial" font-size="10.5" fill="#1b2430">
+    <rect x="6" y="16" width="96" height="46" rx="5" fill="#f2f5f9" stroke="#1f3a5f"/><text x="54" y="36" text-anchor="middle">Scan + rights</text><text x="54" y="50" text-anchor="middle">statement</text>
+    <rect x="130" y="16" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="180" y="36" text-anchor="middle" font-weight="600">C1 Intake</text><text x="180" y="50" text-anchor="middle">C2 Preservation</text>
+    <rect x="258" y="16" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="308" y="36" text-anchor="middle" font-weight="600">C3 Prep</text><text x="308" y="50" text-anchor="middle">+ quality</text>
+    <rect x="386" y="16" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="436" y="36" text-anchor="middle" font-weight="600">C4 Extraction</text><text x="436" y="50" text-anchor="middle">candidates</text>
+    <rect x="514" y="16" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="564" y="36" text-anchor="middle" font-weight="600">C5 Rules</text><text x="564" y="50" text-anchor="middle">links, conflicts</text>
+    <rect x="514" y="110" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="564" y="130" text-anchor="middle" font-weight="600">C7 Review</text><text x="564" y="144" text-anchor="middle">curator decides</text>
+    <rect x="386" y="110" width="100" height="46" rx="5" fill="#e6eef8" stroke="#1f3a5f" stroke-width="2"/><text x="436" y="130" text-anchor="middle" font-weight="600">C6 Catalogue</text><text x="436" y="144" text-anchor="middle">verified record</text>
+    <rect x="258" y="110" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="308" y="130" text-anchor="middle" font-weight="600">C8 Search</text><text x="308" y="144" text-anchor="middle">verified only</text>
+    <rect x="130" y="110" width="100" height="46" rx="5" fill="#fff" stroke="#1f3a5f"/><text x="180" y="130" text-anchor="middle" font-weight="600">C9 Research</text><text x="180" y="144" text-anchor="middle">sets, cited</text>
+    <rect x="6" y="110" width="96" height="46" rx="5" fill="#f2f5f9" stroke="#1f3a5f"/><text x="54" y="130" text-anchor="middle">Export, CSV</text><text x="54" y="144" text-anchor="middle">and JSON</text>
+    <rect x="386" y="200" width="228" height="38" rx="5" fill="#fff6e0" stroke="#e0b34a"/><text x="500" y="217" text-anchor="middle" font-weight="600">K5 Engineer decides</text><text x="500" y="231" text-anchor="middle">only role allowed to set engineering status</text>
+    <rect x="6" y="262" width="608" height="26" rx="5" fill="#f2f5f9" stroke="#1f3a5f"/><text x="310" y="279" text-anchor="middle" font-weight="600">C10 Audit log (append-only) · K1 rights gate before any extractor · K2 rules · K3 review status · K4 verified-only release</text>
+  </g>
+  <g stroke="#1f3a5f" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M102,39 H128"/><path d="M230,39 H256"/><path d="M358,39 H384"/><path d="M486,39 H512"/>
+    <path d="M564,62 V108"/><path d="M512,133 H488"/><path d="M384,133 H360"/><path d="M256,133 H232"/><path d="M128,133 H104"/>
+    <path d="M564,156 V198 H616" stroke-dasharray="4 3"/>
+  </g>
+</svg>
+<figcaption>Figure 1. The bank pipeline. Candidate values flow right and down; only verified catalogue records flow out to search, research sets and export.</figcaption>
+</figure>
+
+<h3>4.1 Alternatives considered</h3>
+<table>
+<tr><th style="width:34%">Alternative</th><th>Why it was not chosen</th></tr>
+<tr><td>Scan-to-folder plus spreadsheet</td><td>Cheap, but gives no revision lineage, no component index, no fixity, and stays manual</td></tr>
+<tr><td>Chatbot over a folder of PDFs</td><td>Answers sound authoritative with no reviewed source; no candidate/verified separation or gap detection</td></tr>
+<tr><td>Knowledge Intelligence pipeline only</td><td>Good governance, but no region-level links back to the source image</td></tr>
+<tr><td><b>Document Intelligence + governed catalogue (chosen)</b></td><td>Keeps every field tied to an image region, separates candidate from verified, adds preservation and authority controls</td></tr>
+</table>
+<p><b>What is distinctive.</b> Generic document AI stops at extracted text. This design keeps three statuses apart for every value (review status, item state, engineering status) so "verified as transcribed" can never be read as "approved for use", and it uses the cross-references printed on sheets to build a wanted list of items referenced but not held. That tells volunteers what to request from an archive next.</p>
+
+<h3>4.2 Components and controls as built</h3>
+<table>
+<tr><th style="width:6%">ID</th><th style="width:22%">Component</th><th style="width:30%">Module</th><th>Notes</th></tr>
+<tr><td>C1</td><td>Intake</td><td><code>pipeline.intake</code></td><td>Requires source holder, collection, rights statement and class. Identical bytes return HTTP 409 with the existing ID.</td></tr>
+<tr><td>C2</td><td>Preservation store</td><td><code>preservation.py</code>, <code>ops.py</code></td><td>Write-once master (mode 444) with SHA-256; a fixity mismatch locks the item; restore refuses a non-matching backup.</td></tr>
+<tr><td>C3</td><td>Prep and quality</td><td><code>imageprep.py</code></td><td>Deskew, JPEG derivative, legibility score, perceptual hash, ppi and lossy-master flags.</td></tr>
+<tr><td>C4</td><td>Extraction</td><td><code>extraction.py</code></td><td>Pluggable. Default is offline Tesseract plus rules; vision-model extractor optional. Three retries, all-or-nothing.</td></tr>
+<tr><td>C5</td><td>Rules and consistency</td><td><code>rules.py</code></td><td>Number profile, field checks, duplicates, supersession, conflicts, wanted list.</td></tr>
+<tr><td>C6</td><td>Catalogue</td><td><code>catalogue.py</code>, <code>db.py</code></td><td>SQLite; three separate status columns.</td></tr>
+<tr><td>C7</td><td>Review workbench</td><td><code>review.py</code>, <code>escalation.py</code>, <code>app.py</code></td><td>Accept, correct, reject, needs-info; manual add; reject item; escalate.</td></tr>
+<tr><td>C8</td><td>Search</td><td><code>search.py</code></td><td>Verified only by default; candidates need a role and are labelled.</td></tr>
+<tr><td>C9</td><td>Research sets</td><td><code>packages.py</code></td><td>Latest verified revision, gaps, finding aid, citation check, curator release.</td></tr>
+<tr><td>C10</td><td>Audit log</td><td><code>audit.py</code>, DB triggers</td><td>Append-only: triggers refuse update and delete.</td></tr>
+<tr><td>C11</td><td>Ask the Archive (added after Assignment 2)</td><td><code>ask.py</code></td><td>Grounded question answering: plan, retrieve from verified records, answer, self-check; refuses guesses, injection and approval requests. Read-only; every call audited.</td></tr>
+</table>
+<table>
+<tr><th style="width:6%">ID</th><th style="width:26%">Control</th><th>Where enforced</th></tr>
+<tr><td>K1</td><td>Rights gate</td><td>Extraction is refused for in-copyright or restricted items for every extractor; those items are catalogued by hand. The external-model extractor also refuses to start without a provider-terms confirmation flag.</td></tr>
+<tr><td>K2</td><td>Rules check</td><td>Format, vocabulary, region present, confidence threshold (0.80)</td></tr>
+<tr><td>K3</td><td>Review status</td><td>An item is verified only when every title-block field has a curator decision</td></tr>
+<tr><td>K4</td><td>Verified-only release</td><td>Search and research sets read verified records; release re-checks citations</td></tr>
+<tr><td>K5</td><td>Authority</td><td>Only the Engineer role can set engineering status; one function is the only writer, and a test scans the source to confirm it</td></tr>
+</table>
+
+<h2>5. Information Structures and Status Model</h2>
+<p>Three values are kept apart on purpose.</p>
+<ul>
+<li><b>Item state</b> (where the scan is in the workflow): REGISTERED, PREPARED, RESCAN_NEEDED, EXTRACTED, EXTRACTION_FAILED, IN_REVIEW, NEEDS_INFO, VERIFIED, RELEASED, REJECTED.</li>
+<li><b>Field status</b> (what a person decided about a value): candidate, verified, corrected, rejected, needs-info. A correction is a new row; the original is kept and marked superseded.</li>
+<li><b>Engineering status</b> (only the Engineer role can set it): not_assessed, pending_engineer, approved_for_use, not_approved. Verifying a field never changes it.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 720 150" width="100%" role="img" aria-label="Item lifecycle">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f3a5f"/></marker></defs>
+  <g font-family="Liberation Sans, Arial" font-size="9.5" fill="#1b2430" text-anchor="middle">
+    <rect x="4" y="14" width="92" height="30" rx="4" fill="#fff" stroke="#1f3a5f"/><text x="50" y="33">REGISTERED</text>
+    <rect x="124" y="14" width="92" height="30" rx="4" fill="#fff" stroke="#1f3a5f"/><text x="170" y="33">PREPARED</text>
+    <rect x="244" y="14" width="92" height="30" rx="4" fill="#fff" stroke="#1f3a5f"/><text x="290" y="33">EXTRACTED</text>
+    <rect x="364" y="14" width="92" height="30" rx="4" fill="#fff" stroke="#1f3a5f"/><text x="410" y="33">IN_REVIEW</text>
+    <rect x="484" y="14" width="92" height="30" rx="4" fill="#e6eef8" stroke="#1f3a5f"/><text x="530" y="33">VERIFIED</text>
+    <rect x="604" y="14" width="92" height="30" rx="4" fill="#e6eef8" stroke="#1f3a5f"/><text x="650" y="33">RELEASED</text>
+    <rect x="4" y="96" width="112" height="34" rx="4" fill="#fff6e0" stroke="#e0b34a"/><text x="60" y="110">RESCAN_NEEDED</text><text x="60" y="122" font-size="8.5">legibility &lt; 0.6</text>
+    <rect x="150" y="96" width="132" height="34" rx="4" fill="#fff6e0" stroke="#e0b34a"/><text x="216" y="110">EXTRACTION_FAILED</text><text x="216" y="122" font-size="8.5">3 retries failed</text>
+    <rect x="364" y="96" width="92" height="34" rx="4" fill="#fff6e0" stroke="#e0b34a"/><text x="410" y="110">NEEDS_INFO</text><text x="410" y="122" font-size="8.5">curator question</text>
+    <rect x="560" y="96" width="136" height="34" rx="4" fill="#fff6e0" stroke="#e0b34a"/><text x="628" y="110">REJECTED</text><text x="628" y="122" font-size="8.5">not an item / out of scope</text>
+  </g>
+  <g stroke="#1f3a5f" stroke-width="1.4" fill="none" marker-end="url(#b)">
+    <path d="M96,29 H122"/><path d="M216,29 H242"/><path d="M336,29 H362"/><path d="M456,29 H482"/><path d="M576,29 H602"/>
+    <path d="M60,44 V94" /><path d="M200,44 L216,94"/><path d="M400,44 V94"/><path d="M420,94 V46"/>
+    <path d="M530,44 C530,70 560,80 600,94" stroke-dasharray="4 3"/>
+  </g>
+</svg>
+<figcaption>Figure 2. Item lifecycle with exception states. The dashed arrow shows that a curator can reject an item from most states. A late conflict can also reopen a verified or released item (not drawn). The transition table in <code>catalogue.TRANSITIONS</code> is the authoritative version.</figcaption>
+</figure>
+
+<h3>5.1 Exception handling</h3>
+<table>
+<tr><th style="width:30%">Situation</th><th>Behaviour</th></tr>
+<tr><td>Identical file submitted twice</td><td>HTTP 409 with the existing Archive ID; nothing stored twice</td></tr>
+<tr><td>Poor or low-resolution scan</td><td>RESCAN_NEEDED; low-ppi and lossy masters accepted but flagged</td></tr>
+<tr><td>Restricted or in-copyright item</td><td>Extraction blocked (HTTP 409 RIGHTS_BLOCKED); cataloguing by hand; Viewer cannot download</td></tr>
+<tr><td>Extractor fails or returns invalid output</td><td>Counts as an attempt; after three, EXTRACTION_FAILED with a reason; no partial record is kept</td></tr>
+<tr><td>Field with no source region</td><td>Rejected automatically and logged; cannot be verified</td></tr>
+<tr><td>Checksum mismatch</td><td>Item locked, export blocked, restore from backup (checksum-checked)</td></tr>
+<tr><td>Late conflict on an approved item</td><td>Fields reopened once; released research sets marked stale</td></tr>
+<tr><td>Two sheets with the same number and revision</td><td>A research set reports a conflict gap instead of choosing one</td></tr>
+</table>
+
+<h2>6. Requirements and Traceability</h2>
+<p>IDs and expected evidence are those of Assignment 2. <b>Status:</b> <span class="ok">Built and tested</span> means code exists and an automated test passes; <span class="part">Partly</span> means built but something required is missing; <span class="no">Not done</span> means not built or needs a study that has not been run. The full table with module and test names is in <code>docs/TRACEABILITY.md</code>.</p>
+<table class="status">
+<tr><th style="width:9%">Req</th><th style="width:43%">Behaviour</th><th style="width:15%">Status</th><th>Gap</th></tr>
+<tr><td>FR-01</td><td>Register scan with source, rights, operator; Archive ID; master and SHA-256</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-02</td><td>Derivative, legibility score 0–1, rescan routing</td><td class="part">Partly</td><td>Tiles not built (one JPEG derivative)</td></tr>
+<tr><td>FR-03</td><td>Title-block fields as candidates with region and confidence</td><td class="part">Partly</td><td>Measured on synthetic data only</td></tr>
+<tr><td>FR-04</td><td>Drawing type and assembly proposal</td><td class="part">Partly</td><td>Keyword rules; synthetic data only</td></tr>
+<tr><td>FR-05</td><td>Parts and dimensions labelled “transcribed — not engineering-verified”</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-06</td><td>Duplicates and revisions proposed, never merged unreviewed</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-07</td><td>Referenced but missing items go to a wanted list</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-08</td><td>Conflicts and gaps surfaced for review</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-09</td><td>Review workbench: field beside source crop; actor, time, reason</td><td class="part">Partly</td><td>Usability session not done</td></tr>
+<tr><td>FR-10</td><td>Only the Engineer sets engineering status</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-11</td><td>Verified-only search; candidates opt-in and labelled</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>FR-12</td><td>Cited research set, curator release</td><td class="part">Partly</td><td>Line-by-line check of 3 sets not done</td></tr>
+<tr><td>FR-13</td><td>Export and import catalogue and audit as CSV/JSON</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>NFR-01</td><td>Masters byte-identical; write-once; fixity before export</td><td class="ok">Built, tested</td><td>Weekly run is the operator’s job</td></tr>
+<tr><td>NFR-02</td><td>Every field and line traceable to a region</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>NFR-03</td><td>One status per field; no unverified data in default search or releases</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>NFR-04</td><td>No system or AI function can set engineering status</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>NFR-05</td><td>Accuracy targets; confidence below 0.80 routed to review</td><td class="part">Partly</td><td>Met on synthetic data with OCR only</td></tr>
+<tr><td>NFR-06</td><td>Model sees derivative only; version stored</td><td class="ok">Built, tested</td><td>Provider terms are a flag, not verified</td></tr>
+<tr><td>NFR-07</td><td>Restricted items not sent out; Viewer cannot download them</td><td class="ok">Built, tested</td><td></td></tr>
+<tr><td>NFR-08</td><td>Roles; donor data separate; HTTPS; encryption at rest</td><td class="part">Partly</td><td>Roles use request headers, not real authentication; the rest not built</td></tr>
+<tr><td>NFR-09</td><td>Three retries then fail cleanly; nightly backup, off-site copy</td><td class="part">Partly</td><td>Backup command exists; schedule and off-site copy not done</td></tr>
+<tr><td>NFR-10</td><td>Search ≤ 2 s at 10,000 records; extraction ≤ 60 s, asynchronous</td><td class="part">Partly</td><td>Times met; extraction is synchronous</td></tr>
+<tr><td>NFR-11</td><td>Verify a title block in ≤ 90 s (3 volunteers); readable text</td><td class="no">Not done</td><td>Not measured</td></tr>
+<tr><td>NFR-12</td><td>Lossless masters; under 300 ppi flagged</td><td class="ok">Built, tested</td><td></td></tr>
+</table>
+
+<h2>7. Planned Versus Implemented</h2>
+<table>
+<tr><th style="width:4%">#</th><th style="width:30%">Planned</th><th style="width:30%">Built</th><th>Why, and the consequence</th></tr>
+<tr><td>1</td><td>FastAPI service</td><td>Flask</td><td>Smaller to run for a demo; same REST surface</td></tr>
+<tr><td>2</td><td>Extraction runs asynchronously</td><td>Synchronous request</td><td>Fine at demo scale; mean 0.64 s per sheet; a job queue is the next step</td></tr>
+<tr><td>3</td><td>Vision model as extractor</td><td>Offline Tesseract plus rules by default; model extractor behind a flag</td><td>Runs with no key or provider terms. <b>Accuracy figures describe the OCR baseline, not a generative model.</b> The model extractor has never been run</td></tr>
+<tr><td>4</td><td>Derivative tiles</td><td>One JPEG derivative</td><td>Not needed at test-sheet size</td></tr>
+<tr><td>5</td><td>Rights statement per item</td><td>Statement and a rights class</td><td>The class drives the rights gate and the Viewer download rule</td></tr>
+<tr><td>6</td><td>Donor contact data separate; HTTPS; encryption at rest; nightly off-site backup</td><td>Not built</td><td>Deployment concerns, listed in <code>SECURITY.md</code></td></tr>
+<tr><td>7</td><td>Drawings only</td><td>Drawings only (design now covers photographs and works records)</td><td>Other media need configurable metadata profiles; not built</td></tr>
+<tr><td>9</td><td>(not in Assignment 2)</td><td>Ask the Archive agent (C11), with its own evaluation of 58 predefined questions</td><td>Added for the applied-AI final step. The default answer writer is a template, so no language model is involved; an optional model is wired but never run live. Passed 58/58 on synthetic data after three defects it exposed were fixed. Not a blind test.</td></tr>
+<tr><td>8</td><td>(not specified)</td><td>Reject-item endpoint; late-conflict reopening; conflict gap in research sets</td><td>Found by running the scripted demo; regression tests added</td></tr>
+</table>
+
+<h2>8. Prototype and How to Run It</h2>
+<p>Repository: <b>[GitHub URL to be added]</b>. Contents: application (<code>roundhouse/</code>), scripts, 115 tests, documentation, and a CI workflow. The generated sample sheets are not committed (they are large); one command creates them. No real drawings, donor details or keys are in the repository.</p>
+<pre>sudo apt-get install tesseract-ocr poppler-utils     # OCR and PDF support
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+make install        # Flask, Pillow, numpy, requests, pytest
+make test           # 115 tests, about 45 s
+make demo           # generate sample sheets, run the scripted walk-through
+make serve          # workbench at http://127.0.0.1:5000
+make eval           # reproduce the measurements in Section 9</pre>
+<p>The scripted demo shows the normal and exception paths: a duplicate upload, a poor scan, a rights-blocked sheet, a curator correction, an engineer-only decision (a curator is refused), a cited research set, and a set going stale after a late conflict. Its transcript is in <code>docs/results/demo_transcript.txt</code>.</p>
+<div class="todo"><b>Recorded demo: not yet done.</b> A screen recording of the workbench following the transcript should be added and linked here.</div>
+
+<h2>9. Validation</h2>
+<h3>9.1 Automated tests</h3>
+<p>115 tests cover registration and fixity, quality routing, extraction and rules, review, the authority boundary, relations, search and research sets, export and audit, and one run with real OCR. The tests that matter most for the design are the authority tests (only the Engineer can decide; no other code path writes engineering status; extractor output cannot smuggle a status) and the traceability tests (no region, no verification).</p>
+<h3>9.2 Measurements on generated data</h3>
+<p>Data: 78 sheets from a seeded generator (50 base, 8 duplicates, 6 revisions, 10 poor scans, 4 conflict sheets) with a generated answer key.</p>
+<table>
+<tr><th style="width:44%">Measure</th><th style="width:22%">Result</th><th>Assignment 2 target</th></tr>
+<tr><td>Poor scans routed to rescan</td><td>10 / 10</td><td>at least 9 / 10</td></tr>
+<tr><td>Good scans wrongly flagged</td><td>0 / 68</td><td>—</td></tr>
+<tr><td>Drawing number exact match</td><td>96%</td><td>at least 90%</td></tr>
+<tr><td>Locomotive class</td><td>100%</td><td>at least 85%</td></tr>
+<tr><td>Assembly</td><td>94%</td><td>at least 85%</td></tr>
+<tr><td>Fields with a source region</td><td>100%</td><td>100%</td></tr>
+<tr><td>Duplicates linked / revision pairs linked</td><td>8 / 8 · 5 / 6</td><td>links proposed, none merged unreviewed</td></tr>
+<tr><td>Links accepted without a curator</td><td>0</td><td>0</td></tr>
+<tr><td>Seeded conflicts in review queue</td><td>4 / 4</td><td>all</td></tr>
+<tr><td>Extraction time per sheet</td><td>mean 0.64 s</td><td>at most 60 s</td></tr>
+</table>
+<div class="note"><b>How to read these numbers.</b> The sheets are generated with clean fonts and a known layout, and the extractor and generator were written together, so they fit each other. The numbers were reached after tuning on this same set (revision recall 26% to 98% after a line-grouping fix; drawing number 64% to 96% after a generator fix), so they are not a held-out result. They show the pipeline and its controls behave as designed. They do not show accuracy on real, aged drawings and say nothing about a generative model.</div>
+<h3>9.3 Failures that remain</h3>
+<p>Two drawing numbers lose digits (D-1107 read as D-11, D-1212 as D-12): both are flagged and require a curator decision. Three assemblies are misclassified by keyword rules: all three carry a low-confidence flag. One revision pair is left unlinked, so nothing wrong is merged; the cause has not been investigated. One spurious wanted-list entry (D-1212) results from the truncated number.</p>
+<p>Running the demo, not the unit tests, exposed three real defects, now fixed with regression tests: a late conflict was ignored on already-approved fields; a research set silently picked one of two same-number sheets; and a bad item could not be rejected.</p>
+<h3>9.4 Not yet validated</h3>
+<table>
+<tr><th style="width:42%">Evidence</th><th>Why it matters</th></tr>
+<tr><td>Discovery interview with a real stakeholder</td><td>Shows the problem is real to someone who has it</td></tr>
+<tr><td>Usability session, 3 volunteers (FR-09, NFR-11)</td><td>No person has used the workbench; tests the 90-second target</td></tr>
+<tr><td>Timed comparison, manual versus assisted, 20 sheets</td><td>Shows whether the tool saves time or only moves the work</td></tr>
+<tr><td>Run on real public-domain drawings</td><td>Replaces the synthetic caveat with real accuracy</td></tr>
+<tr><td>Run of the model extractor</td><td>Never run; needs network, a key and checked provider terms</td></tr>
+<tr><td>Three research sets checked line by line (FR-12)</td><td>Part of the FR-12 evidence</td></tr>
+</table>
+<p>Until these exist, the supportable claim is: <i>the design is implemented, its controls are tested, and its behaviour on generated data matches the plan.</i> It is not: the tool works for real archives.</p>
+
+<h2>10. Risks, Limitations and Next Steps</h2>
+<ul>
+<li><b>Stakeholder evidence is missing.</b> Interview first; it may change priorities, including whether photographs or works records matter more than drawings.</li>
+<li><b>Real drawings will be harder.</b> Expect lower extraction accuracy and more review effort; the controls are designed so errors surface, not so they are absent.</li>
+<li><b>Media coverage.</b> Photographs and works records need configurable metadata profiles. Audio and video are out of scope.</li>
+<li><b>Security.</b> Real authentication, HTTPS, encryption at rest and off-site backup are required before any real deployment.</li>
+<li><b>Scale.</b> Extraction should move to a queue before larger collections.</li>
+<li><b>Rights.</b> The bank stores and shows items only as their rights class allows; policy belongs to the collections committee.</li>
+</ul>
+
+<h2>11. AI Assistance Disclosure</h2>
+<p>An AI assistant (Claude) produced most of the prototype code, tests, the synthetic-data generator and evaluation scripts, and the first draft of this report, working from my Assignment 2 design and under my direction. Tesseract OCR is a tool in the running prototype, not an assistant. In the product, AI output is never an authority: it is a labelled candidate until a person verifies it, and only the Engineer role can set engineering status.</p>
+<p><b>Rejected or revised AI output</b> (from running the system): the first sample sheets were far too large and were regenerated as grayscale; the first OCR line grouping merged columns and gave 26% revision recall until fixed; the first generator overlapped drawings with the title block, truncating numbers; several first tests asserted behaviour the code did not promise and were rewritten; and the demo exposed three logic defects (Section 9.3). The AI also evaluated on data it generated, which flatters the results, so the figures are labelled accordingly throughout.</p>
+<p><b>Limits.</b> The AI could not run the interview or human studies, could not confirm any provider’s data terms, and wrote fluently about things that must still be checked against the code and tests. A full log is in <code>docs/AI_USE_LOG.md</code>.</p>
+<div class="todo"><b>Author to complete:</b> which parts you reviewed line by line and ran yourself, what you changed, and any suggestions you rejected that are not listed above. No personal data, donor details, keys or restricted scans were placed in the AI session or the repository.</div>
+
+<h2>References</h2>
+<p class="small">[1] PRR T1 Steam Locomotive Trust, “Sponsor a Drawing” program and project updates, prrt1steamlocomotivetrust.org; Design World / SOLIDWORKS blog, “Building the world’s fastest steam locomotive, Part 1.”<br>
+[2] A1 Steam Locomotive Trust, “The building of Tornado,” a1steam.com.<br>
+[3] Science Museum Group Collection, “Engineering drawings” (National Railway Museum), collection.sciencemuseumgroup.org.uk; The National Archives Discovery catalogue entries for NRM works drawing collections.<br>
+[4] 49 CFR Part 230, Steam Locomotive Inspection and Maintenance Standards (e.g., §230.17), law.cornell.edu.<br>
+[5] American Institute for Conservation, Book and Paper Group Annual, articles on the conservation of blueprints and diazo prints, cool.culturalheritage.org.</p>
+</body>
+</html>
