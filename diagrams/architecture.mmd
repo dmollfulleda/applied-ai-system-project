@@ -1,0 +1,92 @@
+%% Roundhouse Archive: system architecture as implemented (module names in brackets).
+%% Render: npx @mermaid-js/mermaid-cli -i diagrams/architecture.mmd -o assets/architecture.png
+flowchart TD
+    subgraph IN["INPUT"]
+        V["Volunteer scan + source holder,<br/>rights statement and class"]
+        Q["Question in plain language<br/>(workbench, POST /ask, CLI ask)"]
+    end
+
+    subgraph PRES["PRESERVE  (pipeline.intake, preservation, imageprep)"]
+        INT["C1 Intake: duplicate check,<br/>required rights fields"]
+        MAS[("C2 Write-once master<br/>SHA-256 fixity")]
+        PREP["C3 Deskew, JPEG derivative,<br/>legibility score"]
+        RESC["RESCAN_NEEDED<br/>(score under 0.6)"]
+    end
+
+    subgraph EXT["EXTRACT  (pipeline.run_extraction, extraction, rules)"]
+        K1{"K1 rights gate"}
+        BLOCK["RIGHTS_BLOCKED:<br/>catalogue by hand"]
+        EXR["C4 Extractor: Tesseract + rules (default)<br/>or vision model (optional, untested)"]
+        RUL["C5 Rules K2: format, vocabulary,<br/>region, confidence 0.80,<br/>duplicates, revisions, conflicts, wanted list"]
+        CAND[("Candidate fields<br/>never searchable")]
+    end
+
+    subgraph REV["REVIEW  (review, escalation)"]
+        CUR["C7 Curator accepts, corrects,<br/>rejects, marks needs-info  (K3)"]
+        ENG["Engineer decides engineering status<br/>(K5, only role allowed)"]
+    end
+
+    CAT[("C6 Catalogue: VERIFIED fields,<br/>each with an image region")]
+    AUD[("C10 Audit log<br/>append-only")]
+
+    subgraph ASK["C11 ASK AGENT  (ask.py): plan, act, check"]
+        A1["1 validate + guardrails:<br/>injection, write, approval requests refused"]
+        A2["2 plan: intent + entities<br/>(lookup, listing, history, gaps, free text)"]
+        A3["3 retrieve:<br/>structured search (K4)<br/>+ TF-IDF over 3 sources"]
+        A4["4 answer: template (default)<br/>or optional text model"]
+        A5{"5 self-check:<br/>every ID and number in evidence?<br/>still verified? no approval claim?"}
+        FB["replace with template answer"]
+        NOEV["no evidence: refuse,<br/>never guess"]
+    end
+
+    subgraph SRC["Retrieval sources"]
+        S1["Verified catalogue records"]
+        S2["Confirmed links +<br/>wanted list"]
+        S3["Collection notes<br/>(optional .txt/.md)"]
+    end
+
+    subgraph OUT["OUTPUT"]
+        ANS["Answer + confidence +<br/>cited evidence + step trace"]
+        SRCH["Search (C8)"]
+        PKG["Research set (C9)<br/>citation-checked, curator releases"]
+        EXP["CSV / JSON export"]
+    end
+
+    subgraph TEST["TESTING AND EVALUATION"]
+        T1["pytest: 115 tests"]
+        T2["evaluate_gold.py:<br/>pipeline vs answer key"]
+        T3["evaluate_ask.py:<br/>58 predefined questions"]
+    end
+
+    V --> INT --> MAS --> PREP
+    PREP -->|illegible| RESC
+    PREP -->|legible| K1
+    K1 -->|"public domain /<br/>permission granted"| EXR
+    K1 -->|"in copyright /<br/>restricted"| BLOCK --> CUR
+    EXR --> RUL --> CAND --> CUR
+    CUR -->|verified| CAT
+    CUR -.->|engineering question| ENG -.-> CAT
+
+    CAT --> S1
+    CAT --> S2
+    S1 & S2 & S3 --> A3
+    Q --> A1 -->|allowed| A2 --> A3 --> A4 --> A5
+    A3 -->|nothing found| NOEV --> ANS
+    A5 -->|passed| ANS
+    A5 -->|failed| FB --> ANS
+    A1 -->|refused| ANS
+
+    CAT --> SRCH
+    CAT --> PKG
+    CAT --> EXP
+
+    INT -.-> AUD
+    CUR -.-> AUD
+    ENG -.-> AUD
+    A1 -.-> AUD
+
+    T1 -.checks.-> PRES
+    T1 -.checks.-> ASK
+    T2 -.measures.-> EXT
+    T3 -.measures.-> ASK
+    ANS -.->|human reads, can open the source crop| CUR
