@@ -30,6 +30,11 @@ def main(argv=None) -> int:
     g.add_argument("--rights-class", required=True, choices=RIGHTS_CLASSES)
     g.add_argument("--operator", default="cli")
     g.add_argument("--extract", action="store_true", help="also run extraction on each prepared item")
+    k = sub.add_parser("ask", help="ask the archive a question (verified records only; prints answer, evidence, steps)")
+    k.add_argument("question")
+    k.add_argument("--role", default="Curator")
+    k.add_argument("--notes", help="folder of .txt/.md collection notes to index as a third source")
+    k.add_argument("--json", action="store_true", help="print the full JSON including the step trace")
     sub.add_parser("fixity", help="recompute every checksum; exit 1 on any mismatch (run weekly)")
     sub.add_parser("backup", help="copy database and masters to the backup folder")
     a = p.parse_args(argv)
@@ -50,6 +55,20 @@ def main(argv=None) -> int:
             problems = check_fixity(cfg, conn)
             print(json.dumps({"mismatches": problems}, indent=2))
             return 1 if problems else 0
+        if a.cmd == "ask":
+            from . import ask as ask_mod
+            from .auth import Actor
+            res = ask_mod.ask(cfg, conn, Actor("cli", a.role), a.question, notes_dir=Path(a.notes) if a.notes else None)
+            if a.json:
+                print(json.dumps(res, indent=2))
+            else:
+                print(f"[{res['status']}] confidence {res['confidence']}  intent {res['intent']}")
+                print(res["answer"])
+                for n in res["notices"]:
+                    print("NOTE:", n)
+                print("steps:", " > ".join(f"{t['step']}" + (f"({t.get('result') or t.get('rule')})" if t.get("result") or t.get("rule") else "")
+                                           for t in res["trace"]))
+            return 0
         if a.cmd == "backup":
             print(ops.backup(cfg, conn))
             return 0

@@ -17,16 +17,18 @@ from .config import Config
 from .db import connect, init_db
 from .errors import BadRequest, Forbidden, NotFound, RoundhouseError
 from .extraction import get_extractor
+from . import ask as ask_mod
 from .preservation import check_fixity
 
 
-def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer=None, sleep=None) -> Flask:
+def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer=None, sleep=None,
+               ask_answerer=None) -> Flask:
     cfg = cfg or Config()
     cfg.ensure_dirs()
     init_db(cfg.db_path)
     app = Flask(__name__)
     app.config.update(CFG=cfg, EXTRACTOR_FACTORY=extractor_factory or (lambda: get_extractor(cfg)),
-                      FINDING_WRITER=finding_writer, MAX_CONTENT_LENGTH=200 * 1024 * 1024)
+                      FINDING_WRITER=finding_writer, ASK_ANSWERER=ask_answerer, MAX_CONTENT_LENGTH=200 * 1024 * 1024)
     if sleep is not None:
         app.config["SLEEP"] = sleep
 
@@ -198,6 +200,13 @@ def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer
         r = request.args
         return jsonify(search.search(cfg, conn(), a, r.get("class"), r.get("assembly"), r.get("component"),
                                      r.get("drawing_no"), r.get("q"), flag("include_candidates")))
+
+    # ------------------------------------------------------------------------ ask
+    @app.post("/ask")
+    def post_ask():
+        a = actor()
+        b = request.get_json(silent=True) or {}
+        return jsonify(ask_mod.ask(cfg, conn(), a, b.get("question"), app.config.get("ASK_ANSWERER")))
 
     # ------------------------------------------------------------------- packages
     @app.post("/packages")

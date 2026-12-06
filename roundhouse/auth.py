@@ -30,6 +30,7 @@ PERMISSIONS: dict[str, set[str]] = {
     "relation_review":   {"Curator"},
     "wanted_update":     {"Curator", "Admin"},
     "search":            set(ROLES),
+    "ask":               set(ROLES),
     "search_candidates": {"Curator", "Engineer", "Admin"},
     "view_image":        {"Volunteer", "Curator", "Engineer", "Admin", "Viewer"},
     "package_create":    {"Curator"},

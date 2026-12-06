@@ -18,3 +18,5 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Run the test suite
         run: python -m pytest
+      - name: Evaluate the Ask agent (exits non-zero if any predefined case fails)
+        run: python scripts/evaluate_ask.py

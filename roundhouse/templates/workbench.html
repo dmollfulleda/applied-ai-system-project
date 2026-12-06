@@ -47,7 +47,7 @@
 </header>
 <nav id="tabs">
   <button data-t="intake" class="on">Intake</button><button data-t="review">Review queue</button>
-  <button data-t="search">Search</button><button data-t="packages">Packages</button>
+  <button data-t="search">Search</button><button data-t="ask">Ask</button><button data-t="packages">Packages</button>
   <button data-t="wanted">Wanted list</button><button data-t="eng">Engineer</button>
 </nav>
 <main>
@@ -92,6 +92,15 @@
     <label class="muted"><input type="checkbox" name="include_candidates"> include unreviewed candidates (labelled)</label><br>
     <button class="act" type="submit">Search</button></form></div>
   <div id="results"></div>
+</section>
+
+<section id="ask">
+  <div class="banner">Ask in plain language. Answers come only from verified records and are checked against their sources.
+    The archive never says a drawing is safe or approved.</div>
+  <div class="card"><form id="askForm"><label class="f">Question<input type="text" name="question" maxlength="300" required
+    placeholder="Which boiler drawings do we hold for class N4?"></label>
+    <button class="act" type="submit">Ask</button></form></div>
+  <div id="askOut"></div>
 </section>
 
 <section id="packages">
@@ -182,6 +191,14 @@ async function loadQueue() {
 }
 $("#refreshQueue").onclick = guard(loadQueue); $("#qAll").onchange = guard(loadQueue);
 
+$("#askForm").onsubmit = guard(async ev => {
+  ev.preventDefault();
+  const r = await api("/ask", {json: {question: new FormData(ev.target).get("question")}});
+  $("#askOut").innerHTML = `<div class="card"><b>${esc(r.status)}</b> · confidence ${r.confidence}${r.intent ? " · intent " + esc(r.intent) : ""}
+    <p>${esc(r.answer)}</p>${(r.notices || []).map(n => `<p class="muted">${esc(n)}</p>`).join("")}
+    <details><summary>Evidence (${r.evidence.length}) and steps (${r.trace.length})</summary>
+    <pre>${esc(JSON.stringify({evidence: r.evidence, trace: r.trace}, null, 1))}</pre></details></div>`;
+});
 $("#searchForm").onsubmit = guard(async ev => {
   ev.preventDefault();
   const p = new URLSearchParams(); new FormData(ev.target).forEach((v, k) => { if (v) p.set(k, v === "on" ? "1" : v); });

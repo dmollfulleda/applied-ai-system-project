@@ -11,6 +11,7 @@ Donor contact details, scans you do not have rights to share, API keys, or the `
 | Role-based access, engineer-only engineering status, rights gate before any external model call | Implemented and tested |
 | Model receives only the access derivative, never the master | Implemented and tested |
 | External extractor refuses to run until the operator confirms the provider's no-training / no-retention terms | Implemented (env flag), not tested against a live provider |
+| Ask agent: read-only, audited, role-checked; refuses injection, write and approval requests; self-check blocks answers that cite anything outside verified evidence; quotes no locked record | Implemented and tested (keyword-based guardrails, see `model_card.md`) |
 | Authentication | **Not implemented.** Identity is read from `X-User` / `X-Role` headers so the permission model can be tested. Put real authentication in front of this before any real deployment. |
 | HTTPS and encryption at rest | **Not implemented in code.** Deploy behind a TLS-terminating proxy and an encrypted volume. |
 | Off-site backup | `python -m roundhouse backup` makes a consistent copy; moving it off-site is up to the operator. |
