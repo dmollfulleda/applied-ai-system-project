@@ -1,59 +1,409 @@
 {
   "note": "Seed facts copied from public web pages on the retrieved_at date. All enter as CANDIDATES. A curator must accept each one before it appears in default views or Ask answers. Status and location change over time; each fact carries an as_of date.",
   "locomotives": [
-    {"name": "Big Boy 4014", "railroad": "Union Pacific", "class_name": "Big Boy", "number": "4014",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-8-8-4", "source_url": "https://www.up.com/heritage/steam/4014/", "as_of": "2026-12-07"},
-      {"fact_type": "build_year", "value": "1941", "source_url": "https://www.up.com/heritage/steam/4014/", "as_of": "2026-12-07"},
-      {"fact_type": "owner", "value": "Union Pacific Railroad", "source_url": "https://www.up.com/heritage/steam/4014/", "as_of": "2026-12-07"},
-      {"fact_type": "status", "value": "operational", "source_url": "https://www.up.com/heritage/steam/4014/", "as_of": "2026-12-07"},
-      {"fact_type": "location", "value": "Cheyenne, Wyoming (home base)", "source_url": "https://www.up.com/heritage/steam/4014/", "as_of": "2026-12-07"}]},
-    {"name": "Mallard", "railroad": "LNER", "class_name": "A4", "number": "4468",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-6-2", "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard", "as_of": "2026-11-23"},
-      {"fact_type": "builder", "value": "LNER Doncaster Works", "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard", "as_of": "2026-11-23"},
-      {"fact_type": "build_year", "value": "1938", "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard", "as_of": "2026-11-23"},
-      {"fact_type": "status", "value": "preserved, static display", "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard", "as_of": "2026-11-23"},
-      {"fact_type": "location", "value": "National Railway Museum, York", "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard", "as_of": "2026-11-23"}]},
-    {"name": "Empress", "railroad": "Canadian Pacific", "class_name": "H1c Royal Hudson", "number": "2816",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-6-4", "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816", "as_of": "2026-10-26"},
-      {"fact_type": "builder", "value": "Montreal Locomotive Works", "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816", "as_of": "2026-10-26"},
-      {"fact_type": "build_year", "value": "1930", "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816", "as_of": "2026-10-26"},
-      {"fact_type": "owner", "value": "Canadian Pacific Kansas City", "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816", "as_of": "2026-10-26"},
-      {"fact_type": "location", "value": "Calgary, Alberta (CPKC shops)", "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816", "as_of": "2026-10-26"}]},
-    {"name": "Norfolk and Western 611", "railroad": "Norfolk and Western", "class_name": "J", "number": "611",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-8-4", "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611", "as_of": "2026-11-16"},
-      {"fact_type": "builder", "value": "Norfolk and Western Roanoke Shops", "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611", "as_of": "2026-11-16"},
-      {"fact_type": "build_year", "value": "1950", "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611", "as_of": "2026-11-16"},
-      {"fact_type": "owner", "value": "Virginia Museum of Transportation", "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611", "as_of": "2026-11-16"},
-      {"fact_type": "location", "value": "Roanoke, Virginia (Virginia Museum of Transportation)", "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611", "as_of": "2026-11-16"}]},
-    {"name": "Southern Pacific 4449", "railroad": "Southern Pacific", "class_name": "GS-4", "number": "4449",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-8-4", "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449", "as_of": "2026-11-09"},
-      {"fact_type": "builder", "value": "Lima Locomotive Works", "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449", "as_of": "2026-11-09"},
-      {"fact_type": "build_year", "value": "1941", "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449", "as_of": "2026-11-09"},
-      {"fact_type": "owner", "value": "City of Portland, Oregon", "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449", "as_of": "2026-11-09"},
-      {"fact_type": "location", "value": "Oregon Rail Heritage Center, Portland, Oregon", "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449", "as_of": "2026-11-09"}]},
-    {"name": "Pennsylvania Railroad K4s 1361", "railroad": "Pennsylvania Railroad", "class_name": "K4s", "number": "1361",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-6-2", "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361", "as_of": "2026-09-28"},
-      {"fact_type": "builder", "value": "PRR Juniata Shops, Altoona", "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361", "as_of": "2026-09-28"},
-      {"fact_type": "build_year", "value": "1918", "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361", "as_of": "2026-09-28"},
-      {"fact_type": "owner", "value": "Railroaders Memorial Museum", "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361", "as_of": "2026-09-28"},
-      {"fact_type": "location", "value": "Altoona, Pennsylvania (Railroaders Memorial Museum)", "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361", "as_of": "2026-09-28"}]},
-    {"name": "PRR T1 (class, no survivors)", "railroad": "Pennsylvania Railroad", "class_name": "T1", "number": "5500-5549",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-4-4-4", "source_url": "https://en.wikipedia.org/wiki/PRR_T1", "as_of": "2026-11-09"},
-      {"fact_type": "build_year", "value": "1942-1946", "source_url": "https://en.wikipedia.org/wiki/PRR_T1", "as_of": "2026-11-09"},
-      {"fact_type": "status", "value": "scrapped; none of the 52 originals survive", "source_url": "https://en.wikipedia.org/wiki/PRR_T1", "as_of": "2026-11-09"},
-      {"fact_type": "note", "value": "Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust", "source_url": "https://en.wikipedia.org/wiki/PRR_T1", "as_of": "2026-11-09"}]},
-    {"name": "Flying Scotsman", "railroad": "LNER", "class_name": "A3", "number": "4472",
-     "facts": [
-      {"fact_type": "wheel_arrangement", "value": "4-6-2", "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657", "as_of": "2026-12-07"},
-      {"fact_type": "builder", "value": "Doncaster Works", "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657", "as_of": "2026-12-07"},
-      {"fact_type": "build_year", "value": "1923", "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657", "as_of": "2026-12-07"},
-      {"fact_type": "location", "value": "Locomotion (Science Museum Group listing says contact the museum to confirm it is on display)", "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657", "as_of": "2026-12-07"}]}
+    {
+      "name": "Big Boy 4014",
+      "railroad": "Union Pacific",
+      "class_name": "Big Boy",
+      "number": "4014",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-8-8-4",
+          "source_url": "https://www.up.com/heritage/steam/4014/",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1941",
+          "source_url": "https://www.up.com/heritage/steam/4014/",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Union Pacific Railroad",
+          "source_url": "https://www.up.com/heritage/steam/4014/",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "status",
+          "value": "operational",
+          "source_url": "https://www.up.com/heritage/steam/4014/",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "location",
+          "value": "Cheyenne, Wyoming (home base)",
+          "source_url": "https://www.up.com/heritage/steam/4014/",
+          "as_of": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "name": "Mallard",
+      "railroad": "LNER",
+      "class_name": "A4",
+      "number": "4468",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-6-2",
+          "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
+          "as_of": "2026-11-23"
+        },
+        {
+          "fact_type": "builder",
+          "value": "LNER Doncaster Works",
+          "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
+          "as_of": "2026-11-23"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1938",
+          "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
+          "as_of": "2026-11-23"
+        },
+        {
+          "fact_type": "status",
+          "value": "preserved, static display",
+          "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
+          "as_of": "2026-11-23"
+        },
+        {
+          "fact_type": "location",
+          "value": "National Railway Museum, York",
+          "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
+          "as_of": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "name": "Empress",
+      "railroad": "Canadian Pacific",
+      "class_name": "H1c Royal Hudson",
+      "number": "2816",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-6-4",
+          "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
+          "as_of": "2026-10-26"
+        },
+        {
+          "fact_type": "builder",
+          "value": "Montreal Locomotive Works",
+          "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
+          "as_of": "2026-10-26"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1930",
+          "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
+          "as_of": "2026-10-26"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Canadian Pacific Kansas City",
+          "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
+          "as_of": "2026-10-26"
+        },
+        {
+          "fact_type": "location",
+          "value": "Calgary, Alberta (CPKC shops)",
+          "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
+          "as_of": "2026-10-26"
+        }
+      ]
+    },
+    {
+      "name": "Norfolk and Western 611",
+      "railroad": "Norfolk and Western",
+      "class_name": "J",
+      "number": "611",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-8-4",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "builder",
+          "value": "Norfolk and Western Roanoke Shops",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1950",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Virginia Museum of Transportation",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "location",
+          "value": "Roanoke, Virginia (Virginia Museum of Transportation)",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "status",
+          "value": "operational (excursion service)",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        },
+        {
+          "fact_type": "note",
+          "value": "Offline for maintenance and firebox repairs in early 2024; back in excursion service by 2025",
+          "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
+          "as_of": "2026-11-16"
+        }
+      ]
+    },
+    {
+      "name": "Southern Pacific 4449",
+      "railroad": "Southern Pacific",
+      "class_name": "GS-4",
+      "number": "4449",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-8-4",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "builder",
+          "value": "Lima Locomotive Works",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1941",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "owner",
+          "value": "City of Portland, Oregon",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "location",
+          "value": "Oregon Rail Heritage Center, Portland, Oregon",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "status",
+          "value": "operational; usually kept indoors and fired up only occasionally",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "note",
+          "value": "It is unknown whether it will run mainline excursions again",
+          "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
+          "as_of": "2026-11-09"
+        }
+      ]
+    },
+    {
+      "name": "Pennsylvania Railroad K4s 1361",
+      "railroad": "Pennsylvania Railroad",
+      "class_name": "K4s",
+      "number": "1361",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-6-2",
+          "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
+          "as_of": "2026-09-28"
+        },
+        {
+          "fact_type": "builder",
+          "value": "PRR Juniata Shops, Altoona",
+          "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
+          "as_of": "2026-09-28"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1918",
+          "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
+          "as_of": "2026-09-28"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Railroaders Memorial Museum",
+          "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
+          "as_of": "2026-09-28"
+        },
+        {
+          "fact_type": "location",
+          "value": "Altoona, Pennsylvania (Railroaders Memorial Museum)",
+          "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
+          "as_of": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "name": "PRR T1 (class, no survivors)",
+      "railroad": "Pennsylvania Railroad",
+      "class_name": "T1",
+      "number": "5500-5549",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-4-4-4",
+          "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1942-1946",
+          "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "status",
+          "value": "scrapped; none of the 52 originals survive",
+          "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "note",
+          "value": "Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust",
+          "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+          "as_of": "2026-11-09"
+        }
+      ]
+    },
+    {
+      "name": "Flying Scotsman",
+      "railroad": "LNER",
+      "class_name": "A3",
+      "number": "4472",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-6-2",
+          "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "builder",
+          "value": "Doncaster Works",
+          "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1923",
+          "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657",
+          "as_of": "2026-12-07"
+        },
+        {
+          "fact_type": "location",
+          "value": "Locomotion (Science Museum Group listing says contact the museum to confirm it is on display)",
+          "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657",
+          "as_of": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "name": "Pere Marquette 1225",
+      "railroad": "Pere Marquette Railway",
+      "class_name": "N-1",
+      "number": "1225",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "2-8-4",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "builder",
+          "value": "Lima Locomotive Works",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1941",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Steam Railroading Institute",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "status",
+          "value": "operational",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        },
+        {
+          "fact_type": "location",
+          "value": "Owosso, Michigan (home base)",
+          "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
+          "as_of": "2026-11-09"
+        }
+      ]
+    },
+    {
+      "name": "Union Pacific 844",
+      "railroad": "Union Pacific",
+      "class_name": "FEF-3",
+      "number": "844",
+      "facts": [
+        {
+          "fact_type": "wheel_arrangement",
+          "value": "4-8-4",
+          "source_url": "https://en.wikipedia.org/wiki/Union_Pacific_844",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "builder",
+          "value": "American Locomotive Company (ALCO), Schenectady",
+          "source_url": "https://en.wikipedia.org/wiki/Union_Pacific_844",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1944",
+          "source_url": "https://en.wikipedia.org/wiki/Union_Pacific_844",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Union Pacific Railroad",
+          "source_url": "https://en.wikipedia.org/wiki/Union_Pacific_844",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "operational (in service; never permanently retired)",
+          "source_url": "https://en.wikipedia.org/wiki/Union_Pacific_844",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "Used for excursions, especially over Sherman Hill between Cheyenne and Laramie, Wyoming. No home base is stated on the pages read",
+          "source_url": "https://www.up.com/heritage/steam/844/",
+          "as_of": "2026-12-06"
+        }
+      ]
+    }
   ]
 }
