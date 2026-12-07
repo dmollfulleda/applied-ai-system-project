@@ -17,7 +17,7 @@ eval: data       ## measure the pipeline against the synthetic answer key
 demo: data       ## scripted end-to-end walk-through, normal and exception paths
 	$(PY) scripts/demo.py data/synthetic
 
-eval-ask:        ## 70 predefined questions against the Ask agent; writes docs/results/ask_*
+eval-ask:        ## 71 predefined questions against the Ask agent; writes docs/results/ask_*
 	$(PY) scripts/evaluate_ask.py --out docs/results
 	$(PY) scripts/render_traces.py
 

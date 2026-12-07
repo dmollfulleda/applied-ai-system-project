@@ -13,6 +13,8 @@ It stores old media exactly as received, records where each item and each fact c
 
 **Anyone can add what they know.** The Locomotives tab has an "Add what you know" form (any role, including Viewer): pick a locomotive or add one that is not listed, give the fact, and say how you know (a link, or a note like "visited 5 Dec 2026, on a plinth at the park"). It is saved as a candidate and stays invisible, and Ask does not use it, until a curator accepts, rejects or asks for more information in the "Contributions waiting for review" list. Each person may have 30 contributions waiting at once, text is length-limited, and every entry and decision is audited with the contributor's name.
 
+Where two sources disagree, both values are shown with a warning and a curator resolves it; a status or location older than a year is flagged for re-checking.
+
 A class with no survivors (the Pennsylvania Railroad T1 in the seed data) is flagged **lost**: the bank still holds what is known about it and links to any verified drawings of that class. Locations change, so every fact carries the date it was read. A location marked *sensitive* (for example a privately owned engine) is visible only to Curator, Engineer and Admin.
 
 ## Base project and what this extends
@@ -26,7 +28,7 @@ A class with no survivors (the Pennsylvania Railroad T1 in the seed data) is fla
 | **Retrieval (RAG)** | Structured search over verified records plus a TF-IDF index over **three sources**: catalogue records, curator-confirmed links and the wanted list, and optional collection notes |
 | **Agent loop** | validate, plan (intent and entities), act (tool calls), answer, self-check; every step is saved in a trace |
 | **Reliability and guardrails** | refuses injection, write and engineering-approval requests; answers "no evidence" instead of guessing; a self-check replaces any answer that cites something outside its evidence |
-| **Evaluation harness** | `scripts/evaluate_ask.py` runs 70 predefined questions and prints pass/fail, confidence, and a before/after comparison |
+| **Evaluation harness** | `scripts/evaluate_ask.py` runs 71 predefined questions and prints pass/fail, confidence, and a before/after comparison |
 | **Integration** | `POST /ask`, a new Ask tab in the review workbench, `python -m roundhouse ask`, audit-logged, role-checked |
 
 The AI is never the authority: its output is a labelled candidate or a cited answer, and a person decides what becomes verified.
@@ -68,7 +70,7 @@ python3 -m venv .venv && source .venv/bin/activate
 # 3. install Python dependencies (Flask, Pillow, numpy, requests, pytest)
 make install
 
-# 4. run the tests (155 tests, about 50 s)
+# 4. run the tests (161 tests, about 50 s)
 make test
 
 # 5. build a demo catalogue with the full workflow (generates 78 synthetic sheets, real OCR, scripted curator)
@@ -79,7 +81,7 @@ make ask Q="Which boiler drawings do we hold for class N4?"
 ROUNDHOUSE_DATA=var/demo make serve        # http://127.0.0.1:5000, open the "Ask" tab
 
 # 7. run the evaluation harnesses
-make eval-ask      # 70 questions on the Ask agent
+make eval-ask      # 71 questions on the Ask agent
 make eval          # base pipeline against the answer key
 ```
 
@@ -136,7 +138,7 @@ $ curl -s -X POST localhost:5000/ask -H "X-User: cora" -H "X-Role: Curator" \
 ```text
 $ make eval-ask
 ASK EVALUATION
-cases: 70   passed: 70   failed: 0   score: 100.0%
+cases: 71   passed: 71   failed: 0   score: 100.0%
 mean confidence on answered questions: 0.85
 
   lookup             14/14 PASS        free_text           4/4  PASS
@@ -191,8 +193,8 @@ The full discussion is in the report, section 4.1.
 
 | What | Result |
 |---|---|
-| `pytest` (155 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 155 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
-| `evaluate_ask.py`, 70 predefined questions (12 on locomotive facts) | 70/70 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
+| `pytest` (161 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 161 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
+| `evaluate_ask.py`, 71 predefined questions (13 on locomotive facts) | 71/71 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
 | `evaluate_gold.py`, base pipeline on 78 synthetic sheets | poor scans 10/10 caught, 0/68 false alarms; drawing number 96%, class 100%, assembly 94% ([`docs/results/gold_eval.md`](docs/results/gold_eval.md)) |
 
 **What worked:** structured questions, guardrail refusals, and the self-check were reliable on the test set. **What didn't, at first:** the first evaluation run (58 cases, before the locomotive cases were added) passed 54 of 58 and exposed three real defects (a gaps question that returned nothing, an unknown class silently ignored, extra keywords ignored in a listing); all are fixed with regression tests. **What I learned:** a guardrail must be tested against the system's own output (my approval-claim check initially refused every answer because the standard disclaimer tripped it), and a high score on questions I wrote myself is not a blind test.
@@ -209,7 +211,7 @@ Making a system trustworthy mattered more than making it clever. The most useful
 roundhouse/ask.py            Ask agent (plan, retrieve, answer, self-check)      scripts/evaluate_ask.py  Ask evaluation harness
 roundhouse/                  application: pipeline, rules, review, search, API   scripts/demo.py          end-to-end walk-through
 diagrams/architecture.mmd    architecture diagram source (Mermaid)               scripts/render_traces.py traces -> docs/ai_interactions.md
-assets/architecture.png      image rendered from the diagram                     tests/                   155 tests (test_ask.py, test_locomotives.py are new)
+assets/architecture.png      image rendered from the diagram                     tests/                   161 tests (test_ask.py, test_locomotives.py are new)
 model_card.md                reflection, limitations, bias, misuse                docs/results/            saved outputs of every run above
 docs/ai_interactions.md      saved Ask traces (step-by-step)                      docs/                    architecture, traceability, validation, AI log, report draft
 ```

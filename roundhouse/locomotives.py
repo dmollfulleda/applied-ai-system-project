@@ -21,6 +21,9 @@ FACT_TYPES = ("wheel_arrangement", "builder", "build_year", "owner", "status", "
 ACTIONS = ("accept", "correct", "reject", "needs_info")
 WHYTE = re.compile(r"^(\d{1,2})(-\d{1,2}){2,4}$")
 LOST_WORDS = re.compile(r"\b(scrapped|destroyed|lost|dismantled|cut up)\b", re.I)
+STALE_DAYS = 365           # a status or location read more than a year ago should be re-checked
+FRESHNESS_TYPES = ("status", "location", "owner")
+SINGLE_VALUE_TYPES = ("wheel_arrangement", "builder", "build_year", "owner", "status", "location")
 URL = re.compile(r"^https?://[^\s]+$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -192,6 +195,26 @@ def _facts(conn, loco_id: int, actor: Actor, include_candidates: bool) -> list[d
     return [dict(r) for r in rows if can or not r["sensitive"]]
 
 
+def _days_between(a: str, b: str) -> int:
+    from datetime import date
+    try:
+        return (date.fromisoformat(b) - date.fromisoformat(a)).days
+    except ValueError:
+        return 0
+
+
+def find_conflicts(facts: list[dict]) -> list[dict]:
+    """Disagreement tracking: two live facts of one single-valued type with different values. Both are kept and shown;
+    a curator decides (reject one, or correct). Nothing is silently chosen."""
+    out = []
+    for t in SINGLE_VALUE_TYPES:
+        same = [f for f in facts if f["fact_type"] == t]
+        if len({f["value"].strip().lower() for f in same}) > 1:
+            out.append({"fact_type": t, "values": [{"fact_id": f["fact_id"], "value": f["value"], "source_url": f["source_url"],
+                                                    "source_note": f["source_note"], "as_of": f["as_of"]} for f in same]})
+    return out
+
+
 def get_locomotive(conn, actor: Actor, loco_id: int, include_candidates: bool = False) -> dict:
     require(actor, "loco_view")
     if include_candidates:
@@ -202,7 +225,11 @@ def get_locomotive(conn, actor: Actor, loco_id: int, include_candidates: bool = 
     for f in facts:
         by.setdefault(f["fact_type"], f)
     wa = by.get("wheel_arrangement")
+    today = audit.now()[:10]
+    for f in facts:
+        f["stale"] = f["fact_type"] in FRESHNESS_TYPES and _days_between(f["as_of"], today) > STALE_DAYS
     l["facts"] = facts
+    l["conflicts"] = find_conflicts(facts)
     l["wheel_arrangement"] = wa["value"] if wa else None
     l["wheel_svg"] = wheel_svg(wa["value"]) if wa else None
     st = by.get("status")
@@ -222,12 +249,13 @@ def search_locomotives(conn, actor: Actor, q: str | None = None, wheel: str | No
         text = " ".join([l["name"], l["railroad"], l["class_name"], l["number"], *[f["value"] for f in l["facts"]]]).lower()
         if q and not all(w in text for w in q.lower().split()):
             continue
-        if wheel and l["wheel_arrangement"] != wheel.strip():
+        if wheel and wheel.strip() not in [f["value"] for f in l["facts"] if f["fact_type"] == "wheel_arrangement"]:
             continue
         if lost is not None and l["lost"] != lost:
             continue
         out.append({k: l[k] for k in ("loco_id", "name", "railroad", "class_name", "number", "wheel_arrangement", "lost")}
-                   | {"facts": len(l["facts"])})
+                   | {"facts": len(l["facts"]), "conflicts": len(l["conflicts"]),
+                                                   "stale": sum(1 for f in l["facts"] if f["stale"])})
     return out
 
 

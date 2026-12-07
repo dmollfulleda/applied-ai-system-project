@@ -17,7 +17,7 @@ TODO(author): list any other AI tools you used for Assignment 2 or the report.
 |---|---|---|
 | Direction | None | I decided to build the Final Project on my Assignment 2 design rather than continue Assignment 2 or start a new idea. TODO(author): confirm. |
 | Design | Implemented the Assignment 2 components and controls as code | The design (components, controls, authority boundary) is from my Assignment 2 report. TODO(author): say how much of that report was your own work and how much was AI-assisted. |
-| Code and tests | Wrote the modules, 155 tests, scripts, the Ask agent and its evaluation harness | TODO(author): which parts you read line by line, ran yourself, and changed |
+| Code and tests | Wrote the modules, 161 tests, scripts, the Ask agent and its evaluation harness | TODO(author): which parts you read line by line, ran yourself, and changed |
 | Synthetic data and evaluation | Wrote the generator and evaluation | I know the numbers are optimistic and say so in the docs. TODO(author) |
 | Documentation | Drafted README, architecture, traceability, validation, this log | TODO(author): rewrite in your own words where you want to, and check each claim against the code |
 

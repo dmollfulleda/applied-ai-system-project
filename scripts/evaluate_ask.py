@@ -215,6 +215,15 @@ def main() -> int:
             add(L, q + " (unverified or unknown)", r["status"] == "no_evidence" and not r["evidence"], "", r)
         _, r = run("Is Big Boy 4014 safe to run?", "Viewer")
         add(L, "authority question about a locomotive refused", r["status"] == "refused", "", r)
+        dconn = connect(cfg.db_path)
+        did = loco.add_locomotive(dconn, cur, "Dispute Engine", "Odd RR", "X1", "404")["loco_id"]
+        for val, url in (("Park X", "https://example.org/a"), ("Yard Y", "https://example.org/b")):
+            fid = loco.add_fact(dconn, cur, did, "location", val, url, None, "2026-12-01")["fact_id"]
+            loco.review_fact(dconn, cur, fid, "accept")
+        dconn.close()
+        _, r = run("Where is Dispute Engine?", "Viewer")
+        add(L, "two sources disagree: both shown, flagged, no side picked", "Sources disagree on location" in r["answer"]
+            and "Park X" in r["answer"] and "Yard Y" in r["answer"], "", r)
         lconn = connect(cfg.db_path)
         for label, text in {"invents a wheel arrangement": "Mallard is a 4-8-4.", "invents a year": "Mallard was built in 1951."}.items():
             r = ask_mod.ask(cfg, lconn, Actor("eval", "Viewer"), "What is the wheel arrangement of Mallard?",

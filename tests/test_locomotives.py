@@ -354,3 +354,49 @@ def test_cli_seed_is_candidate_only_unless_demo_flag_is_given(tmp_path, capsys):
     assert '"accepted_for_demo"' not in capsys.readouterr().out
     main(["--data", str(tmp_path / "b"), "loco-seed", "--file", seed, "--accept-for-demo"])
     assert '"accepted_for_demo": 63' in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ disagreement tracking and freshness
+def test_disagreeing_facts_are_both_shown_and_flagged(db):
+    lid = make(db)
+    verified(db, lid, "location", "Depot A", source_url="https://example.org/a")
+    verified(db, lid, "location", "Museum B", source_url="https://example.org/b")
+    l = loco.get_locomotive(db, VIEW, lid)
+    assert [c["fact_type"] for c in l["conflicts"]] == ["location"]
+    assert {v["value"] for v in l["conflicts"][0]["values"]} == {"Depot A", "Museum B"}
+    assert loco.search_locomotives(db, VIEW)[0]["conflicts"] == 1
+
+
+def test_same_value_from_two_sources_is_not_a_conflict_and_notes_never_conflict(db):
+    lid = make(db)
+    verified(db, lid, "location", "Depot A", source_url="https://example.org/a")
+    verified(db, lid, "location", "depot a", source_url="https://example.org/b")
+    verified(db, lid, "note", "one thing")
+    verified(db, lid, "note", "another thing")
+    assert loco.get_locomotive(db, VIEW, lid)["conflicts"] == []
+
+
+def test_conflict_resolved_when_curator_rejects_one(db):
+    lid = make(db)
+    a = verified(db, lid, "status", "operational")
+    b = verified(db, lid, "status", "scrapped")
+    assert loco.get_locomotive(db, VIEW, lid)["conflicts"]
+    loco.review_fact(db, CUR, b, "reject", reason="source was about another engine")
+    assert loco.get_locomotive(db, VIEW, lid)["conflicts"] == []
+
+
+def test_old_status_or_location_is_flagged_for_recheck(db):
+    lid = make(db)
+    verified(db, lid, "location", "Old siding", as_of="2020-01-01")
+    verified(db, lid, "build_year", "1920", as_of="2020-01-01")          # build year does not go stale
+    facts = {f["fact_type"]: f for f in loco.get_locomotive(db, VIEW, lid)["facts"]}
+    assert facts["location"]["stale"] is True and facts["build_year"]["stale"] is False
+
+
+def test_ask_states_the_disagreement_and_does_not_pick_a_side(cfg, db):
+    lid = make(db, name="Dispute Engine", railroad="Odd RR", number="404")
+    verified(db, lid, "location", "Park X", source_url="https://example.org/a", as_of="2026-12-01")
+    verified(db, lid, "location", "Yard Y", source_url="https://example.org/b", as_of="2026-12-02")
+    res = ask(cfg, db, VIEW, "Where is Dispute Engine?")
+    assert res["status"] == "answered" and "Sources disagree on location" in res["answer"]
+    assert "Park X" in res["answer"] and "Yard Y" in res["answer"] and "has not resolved" in res["answer"]

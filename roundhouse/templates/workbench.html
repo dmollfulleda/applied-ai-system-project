@@ -266,10 +266,11 @@ async function showLoco(id, cand) {
   const can = $("#role").value === "Curator";
   $("#locoList").innerHTML = `<div class="card"><b>${esc(l.name)}</b> · ${esc(l.railroad)} ${esc(l.number)} · class ${esc(l.class_name)}
     ${l.lost ? '<span class="pill cand">lost: none survive</span>' : ""}
+    ${(l.conflicts || []).map(c => `<div class="msg err">Sources disagree on ${esc(c.fact_type)}: ${c.values.map(v => esc(v.value) + " (as of " + esc(v.as_of) + ")").join(" versus ")}. A curator should reject one or correct it.</div>`).join("")}
     <div>${l.wheel_svg || '<span class="muted">no verified wheel arrangement</span>'}</div>
     <table>${l.facts.map(f => `<tr><td>${esc(f.fact_type)}</td><td>${esc(f.value)}</td>
       <td class="muted">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">source</a>` : esc(f.source_archive_id)} · as of ${esc(f.as_of)}</td>
-      <td><span class="pill ${f.status === "candidate" || f.status === "needs-info" ? "cand" : "ok"}">${esc(f.status)}</span>${f.sensitive ? ' <span class="pill cand">sensitive</span>' : ""}</td>
+      <td><span class="pill ${f.status === "candidate" || f.status === "needs-info" ? "cand" : "ok"}">${esc(f.status)}</span>${f.stale ? ' <span class="pill cand">re-check: over a year old</span>' : ""}${f.sensitive ? ' <span class="pill cand">sensitive</span>' : ""}</td>
       <td>${can && f.status === "candidate" ? `<button class="act" data-acc="${f.fact_id}">Accept</button>` : ""}</td></tr>`).join("")}</table>
     ${l.related_drawings.length ? `<div class="muted">Verified drawings for class ${esc(l.class_name)}: ${l.related_drawings.map(d => esc(d.drawing_no) + " [" + esc(d.archive_id) + "]").join("; ")}</div>` : ""}</div>`;
   document.querySelectorAll("[data-acc]").forEach(b => b.onclick = guard(async () => {

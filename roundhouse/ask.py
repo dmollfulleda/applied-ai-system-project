@@ -175,6 +175,12 @@ def _loco_line(e: dict) -> str:
     bits = ["; ".join(f"{labels[f['fact_type']]} {f['value']}" for f in fs) + f" (source {src}, as of {asof})"
             for (src, asof), fs in groups.items()]
     lost = " Recorded as lost: none survive." if e["lost"] else ""
+    for c in e.get("conflicts", []):
+        lost += (f" Sources disagree on {c['fact_type'].replace('_', ' ')}: " +
+                 " versus ".join(f"{v['value']} (as of {v['as_of']})" for v in c["values"]) + "; a curator has not resolved this.")
+    old = [f for f in e["facts"] if f.get("stale")]
+    if old:
+        lost += " Re-check: " + ", ".join(sorted({f["fact_type"].replace("_", " ") for f in old})) + " last read more than a year ago."
     rel = (f" Verified drawings held for class {e['class_name']}: " + "; ".join(
         f"{n} [{i}]" for i, n in zip(e["related_ids"], e["related_nos"])) + ".") if e["related_ids"] else ""
     return f"{e['name']} ({e['railroad']} {e['number']}, class {e['class_name']}): " + " | ".join(bits) + "." + lost + rel
@@ -468,8 +474,8 @@ def _loco_evidence(conn, actor, p) -> list[dict]:
             continue
         out.append({"source": "locomotive", "loco_id": lid, "name": l["name"], "railroad": l["railroad"],
                     "class_name": l["class_name"], "number": l["number"], "wheel_arrangement": l["wheel_arrangement"],
-                    "lost": l["lost"],
-                    "facts": [{"fact_id": f["fact_id"], "fact_type": f["fact_type"], "value": f["value"],
+                    "lost": l["lost"], "conflicts": l["conflicts"],
+                    "facts": [{"fact_id": f["fact_id"], "stale": f["stale"], "fact_type": f["fact_type"], "value": f["value"],
                                "source_url": f["source_url"], "source_archive_id": f["source_archive_id"],
                                "source_note": f["source_note"], "as_of": f["as_of"]} for f in l["facts"]],
                     "related_ids": [d["archive_id"] for d in l["related_drawings"]],

@@ -651,13 +651,16 @@
     "evidence": [
       {
         "class_name": "Big Boy",
+        "conflicts": [],
         "facts": [
           {
             "as_of": "2026-12-07",
             "fact_id": 1,
             "fact_type": "wheel_arrangement",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://www.up.com/heritage/steam/4014/",
+            "stale": false,
             "value": "4-8-8-4"
           },
           {
@@ -665,7 +668,9 @@
             "fact_id": 2,
             "fact_type": "build_year",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://www.up.com/heritage/steam/4014/",
+            "stale": false,
             "value": "1941"
           },
           {
@@ -673,7 +678,9 @@
             "fact_id": 3,
             "fact_type": "owner",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://www.up.com/heritage/steam/4014/",
+            "stale": false,
             "value": "Union Pacific Railroad"
           },
           {
@@ -681,7 +688,9 @@
             "fact_id": 4,
             "fact_type": "status",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://www.up.com/heritage/steam/4014/",
+            "stale": false,
             "value": "operational"
           },
           {
@@ -689,7 +698,9 @@
             "fact_id": 5,
             "fact_type": "location",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://www.up.com/heritage/steam/4014/",
+            "stale": false,
             "value": "Cheyenne, Wyoming (home base)"
           }
         ],
@@ -765,37 +776,46 @@
     "evidence": [
       {
         "class_name": "T1",
+        "conflicts": [],
         "facts": [
           {
             "as_of": "2026-11-09",
-            "fact_id": 31,
+            "fact_id": 35,
             "fact_type": "wheel_arrangement",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "stale": false,
             "value": "4-4-4-4"
           },
           {
             "as_of": "2026-11-09",
-            "fact_id": 32,
+            "fact_id": 36,
             "fact_type": "build_year",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "stale": false,
             "value": "1942-1946"
           },
           {
             "as_of": "2026-11-09",
-            "fact_id": 33,
+            "fact_id": 37,
             "fact_type": "status",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "stale": false,
             "value": "scrapped; none of the 52 originals survive"
           },
           {
             "as_of": "2026-11-09",
-            "fact_id": 34,
+            "fact_id": 38,
             "fact_type": "note",
             "source_archive_id": null,
+            "source_note": null,
             "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "stale": false,
             "value": "Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust"
           }
         ],

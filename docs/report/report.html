@@ -41,19 +41,18 @@
 <div class="cover">
   <div class="small">CEN 4010 · Principles of Software Engineering · Final Project</div>
   <h1>Roundhouse Archive</h1>
-  <div class="sub">A Preservation and Cataloguing Bank for Historic Locomotive Drawings and Media</div>
-  <div class="meta">Solution Design Report (updated from Assignment 2) · Author: Diego Clapp · November 2026<br>
-  Repository: <b>[GitHub URL to be added]</b> · Run path: Section 8</div>
+  <div class="sub">A Data Bank for Lost and At-Risk Steam Locomotive Media: Drawings and Sourced Facts</div>
+  <div class="meta">Solution Design Report (updated from Assignment 2) · Author: Diego Clapp · December 2026<br>
+  Repository: <b>https://github.com/dmollfulleda/applied-ai-system-project</b><br>Running prototype: runs locally (no hosted deployment); setup and demo path in Section 8</div>
 </div>
 
-<div class="draft"><b>Working draft for discussion and feedback. Not a final submission.</b>
-Sections marked <i>not yet done</i> are evidence that has not been collected (stakeholder interview, usability test, timed comparison, real-drawing test). They are shown as open on purpose and are not filled with assumed results.</div>
+<div class="draft"><b>Evidence status.</b> Sections marked <i>not yet done</i> describe evidence that has not been collected (stakeholder interview, usability test, timed comparison, real-drawing test). They are shown as open on purpose and are not filled with assumed results.</div>
 
 <h2>1. Executive Summary</h2>
 <p>The record of how steam locomotives were designed and built survives mostly as old media: blueprints, ink-on-linen tracings, diazo prints, photographs and works records held by archives, railway museums, heritage railroads and private collectors. The people who made them are gone and the media are deteriorating. Diazo prints yellow and turn brittle, and sheets used as shop tools are torn and repaired [5]. Groups that depend on them already spend large effort finding and scanning them: the A1 Steam Locomotive Trust examined almost 400 drawings and cross-referenced 300 more before building <i>Tornado</i> [2], and the PRR T1 Trust lists over 1,200 sheets in its drawing program [1]. In a typical small collection, scans end up in shared folders with hand-typed names and no link between a sheet, its revisions, its source or its rights.</p>
 <p><b>The idea has shifted slightly.</b> Assignment 2 described an AI-assisted tool to support restoration and new-build work, including source-cited drawing-set packages for the shop. This report re-frames the project as a <b>data bank for lost and at-risk media about steam locomotives</b>, covering both historic drawings and sourced facts about the locomotives themselves (where they are, wheel arrangement, builder, year, whether any survive): a secure place to store old designs and media exactly as received, catalogue them, and record where each came from and what is known about it. It <b>does not build anything new</b>. It creates no new designs, drawings, or fabrication data, and everything it returns is a faithful, source-cited record of something that already exists. The drawing pipeline and its controls are unchanged. A <b>locomotive facts layer</b> (C12) was added: each fact carries a source and an as-of date, stays a candidate until a curator verifies it, and a locomotive class with no survivors (the Pennsylvania Railroad T1 in the seed data) is flagged as lost. The wheel arrangement is validated as Whyte notation and drawn as a diagram. Anyone can contribute what they know (for example where a locomotive is on display); contributions wait in a curator queue and are never shown or quoted until verified.</p>
 <p><b>How it works.</b> Each scan is copied once into a write-once store with a checksum. A reader (an offline OCR baseline in the prototype, a vision model as an option) proposes catalogue values, each pointing at the image region it came from. Deterministic rules check them, a curator verifies them beside the source, and only verified records appear in search and in research sets. No automated step can mark anything as fit for engineering use; that stays with a named human role.</p>
-<p><b>Where it stands.</b> A working prototype is implemented (155 automated tests pass) and measured on a generated 78-sheet collection. Those measurements show the design behaves as intended; they are <b>not</b> evidence about real, aged drawings or about a generative model. The stakeholder interview and the human studies are not yet done (Section 9.4).</p>
+<p><b>Where it stands.</b> A working prototype is implemented (161 automated tests pass) and measured on a generated 78-sheet collection. Those measurements show the design behaves as intended; they are <b>not</b> evidence about real, aged drawings or about a generative model. The stakeholder interview and the human studies are not yet done (Section 9.4).</p>
 
 <h2>2. What Changed Since Assignment 2</h2>
 <h3>2.1 The shift</h3>
@@ -147,7 +146,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>Knowledge Intelligence pipeline only</td><td>Good governance of text knowledge</td><td>No region-level link back to the source image of a drawing</td></tr>
 <tr><td><b>Document Intelligence + governed catalogue + sourced locomotive facts (chosen)</b></td><td colspan="2">Everything is a candidate until a person verifies it. Every fact keeps its source and as-of date, every drawing value keeps its image region, anyone can contribute but nothing contributed is shown or quoted until a curator accepts it, and the Ask agent answers only from verified records and refuses otherwise.</td></tr>
 </table>
-<p><b>What is distinctive.</b> The AI is not the point. The point is that trust is earned per fact. Open contribution (as in a wiki) is combined with curator verification (as in an archive), so the bank can grow from what many people know without publishing guesses. It keeps three statuses apart for every drawing value (review status, item state, engineering status) so "verified as transcribed" can never be read as "approved for use". It uses the cross-references printed on sheets to build a wanted list of items referenced but not held, which tells volunteers what to look for next. For locomotives, every fact has a date, because where an engine is changes, and a class with no survivors is shown as lost rather than dropped. The cost of this design is speed: a curator is a bottleneck, and the prototype has a per-person limit on waiting contributions to keep that queue manageable.</p>
+<p><b>What is distinctive.</b> The AI is not the point. The point is that trust is earned per fact. Open contribution (as in a wiki) is combined with curator verification (as in an archive), so the bank can grow from what many people know without publishing guesses. It keeps three statuses apart for every drawing value (review status, item state, engineering status) so "verified as transcribed" can never be read as "approved for use". It uses the cross-references printed on sheets to build a wanted list of items referenced but not held, which tells volunteers what to look for next. For locomotives, every fact has a date, because where an engine is changes: a status or location older than a year is flagged for re-checking. Where two sources disagree, the bank keeps both values, flags the conflict and leaves the choice to a curator, instead of silently picking one. A class with no survivors is shown as lost rather than dropped. The cost of this design is speed: a curator is a bottleneck, and the prototype has a per-person limit on waiting contributions to keep that queue manageable.</p>
 
 <h3>4.2 Components and controls as built</h3>
 <table>
@@ -162,7 +161,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>C8</td><td>Search</td><td><code>search.py</code></td><td>Verified only by default; candidates need a role and are labelled.</td></tr>
 <tr><td>C9</td><td>Research sets</td><td><code>packages.py</code></td><td>Latest verified revision, gaps, finding aid, citation check, curator release.</td></tr>
 <tr><td>C10</td><td>Audit log</td><td><code>audit.py</code>, DB triggers</td><td>Append-only: triggers refuse update and delete.</td></tr>
-<tr><td>C12</td><td>Locomotive facts (added for the lost-media reframing)</td><td><code>locomotives.py</code></td><td>Sourced, dated facts about locomotives; Whyte validation and wheel diagram; lost-class flag; sensitive locations visible to Curator, Engineer and Admin only; candidate until a curator verifies; link to drawings by class. Seed facts were read from public web pages and are unreviewed candidates until a person checks them.</td></tr>
+<tr><td>C12</td><td>Locomotive facts (added for the lost-media reframing)</td><td><code>locomotives.py</code></td><td>Sourced, dated facts about locomotives; Whyte validation and wheel diagram; lost-class flag; sensitive locations visible to Curator, Engineer and Admin only; candidate until a curator verifies; link to drawings by class; open contribution with a curator queue; disagreement tracking (conflicting values kept and flagged) and a re-check flag on old status and location facts. Seed facts were read from public web pages and are unreviewed candidates until a person checks them.</td></tr>
 <tr><td>C11</td><td>Ask the Archive (added after Assignment 2)</td><td><code>ask.py</code></td><td>Grounded question answering: plan, retrieve from verified records, answer, self-check; refuses guesses, injection and approval requests. Read-only; every call audited.</td></tr>
 </table>
 <table>
@@ -174,7 +173,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>K5</td><td>Authority</td><td>Only the Engineer role can set engineering status; one function is the only writer, and a test scans the source to confirm it</td></tr>
 </table>
 
-<h2>5. Information Structures and Status Model</h2>
+<h2>5. Solution Design: Information Structures and Status Model</h2>
 <p>Three values are kept apart on purpose.</p>
 <ul>
 <li><b>Item state</b> (where the scan is in the workflow): REGISTERED, PREPARED, RESCAN_NEEDED, EXTRACTED, EXTRACTION_FAILED, IN_REVIEW, NEEDS_INFO, VERIFIED, RELEASED, REJECTED.</li>
@@ -218,7 +217,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>Two sheets with the same number and revision</td><td>A research set reports a conflict gap instead of choosing one</td></tr>
 </table>
 
-<h2>6. Requirements and Traceability</h2>
+<h2>6. Requirement Analysis: Requirements and Traceability</h2>
 <p>IDs and expected evidence are those of Assignment 2. <b>Status:</b> <span class="ok">Built and tested</span> means code exists and an automated test passes; <span class="part">Partly</span> means built but something required is missing; <span class="no">Not done</span> means not built or needs a study that has not been run. The full table with module and test names is in <code>docs/TRACEABILITY.md</code>.</p>
 <table class="status">
 <tr><th style="width:9%">Req</th><th style="width:43%">Behaviour</th><th style="width:15%">Status</th><th>Gap</th></tr>
@@ -249,7 +248,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>NFR-12</td><td>Lossless masters; under 300 ppi flagged</td><td class="ok">Built, tested</td><td></td></tr>
 </table>
 
-<h2>7. Planned Versus Implemented</h2>
+<h2>7. Implementation Process: Planned Versus Implemented</h2>
 <table>
 <tr><th style="width:4%">#</th><th style="width:30%">Planned</th><th style="width:30%">Built</th><th>Why, and the consequence</th></tr>
 <tr><td>1</td><td>FastAPI service</td><td>Flask</td><td>Smaller to run for a demo; same REST surface</td></tr>
@@ -259,26 +258,37 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>5</td><td>Rights statement per item</td><td>Statement and a rights class</td><td>The class drives the rights gate and the Viewer download rule</td></tr>
 <tr><td>6</td><td>Donor contact data separate; HTTPS; encryption at rest; nightly off-site backup</td><td>Not built</td><td>Deployment concerns, listed in <code>SECURITY.md</code></td></tr>
 <tr><td>7</td><td>Drawings only</td><td>Drawings only (design now covers photographs and works records)</td><td>Other media need configurable metadata profiles; not built</td></tr>
-<tr><td>9</td><td>(not in Assignment 2)</td><td>Ask the Archive agent (C11), with its own evaluation of 70 predefined questions (12 on locomotive facts)</td><td>Added for the applied-AI final step. The default answer writer is a template, so no language model is involved; an optional model is wired but never run live. Passed 58/58 on synthetic data after three defects it exposed were fixed. Not a blind test.</td></tr>
+<tr><td>9</td><td>(not in Assignment 2)</td><td>Ask the Archive agent (C11), with its own evaluation of 71 predefined questions (13 on locomotive facts)</td><td>Added for the applied-AI final step. The default answer writer is a template, so no language model is involved; an optional model is wired but never run live. Passed 58/58 on synthetic data after three defects it exposed were fixed. Not a blind test.</td></tr>
 <tr><td>10</td><td>(not in Assignment 2)</td><td>Locomotive facts layer (C12) and the lost-media framing</td><td>Added in the last revision. Facts have a source URL or archive item and an as-of date instead of an image region. Not yet checked by a person against the sources; the T1 scrapping dates differ between parts of the same source and are kept as a note.</td></tr>
 <tr><td>8</td><td>(not specified)</td><td>Reject-item endpoint; late-conflict reopening; conflict gap in research sets</td><td>Found by running the scripted demo; regression tests added</td></tr>
 </table>
 
-<h2>8. Prototype and How to Run It</h2>
-<p>Repository: <b>[GitHub URL to be added]</b>. Contents: application (<code>roundhouse/</code>), scripts, 155 tests, documentation, and a CI workflow. The generated sample sheets are not committed (they are large); one command creates them. No real drawings, donor details or keys are in the repository.</p>
-<pre>sudo apt-get install tesseract-ocr poppler-utils     # OCR and PDF support
-python3 -m venv .venv &amp;&amp; source .venv/bin/activate
-make install        # Flask, Pillow, numpy, requests, pytest
-make test           # 155 tests, about 50 s
-make demo           # generate sample sheets, run the scripted walk-through
-make serve          # workbench at http://127.0.0.1:5000
-make eval           # reproduce the measurements in Section 9</pre>
+<h3>7.1 How the build proceeded</h3>
+<p>The prototype was built in short iterations. After each one the system was run, and problems found by running it were fixed and covered by a regression test. The table lists what each iteration added and what running it exposed.</p>
+<table>
+<tr><th style="width:4%">#</th><th style="width:26%">Iteration</th><th>Problem found by running it</th><th style="width:30%">Fix</th></tr>
+<tr><td>1</td><td>Preservation core and intake</td><td>First synthetic sheets were colour PNGs (about 508 MB for the set)</td><td>Grayscale (170 MB), generated on demand</td></tr>
+<tr><td>2</td><td>OCR extraction and rules</td><td>Left-column text merged with title-block text: revision recall 26%, scale 68%. Shapes overlapped the title block: drawing numbers 64%</td><td>Split lines at wide gaps (revision 98%, scale 100%); confined shapes (96%)</td></tr>
+<tr><td>3</td><td>Review, search and research sets, run as a scripted demo</td><td>A late conflict was ignored on approved fields; a set silently chose between same-number sheets; there was no way to reject an item</td><td>Late-conflict reopening, explicit choice, reject-item endpoint, each with a regression test</td></tr>
+<tr><td>4</td><td>Ask agent and its evaluation</td><td>First run passed 54 of 58: a gaps question returned nothing, an unknown class was silently dropped, extra keywords were ignored. The approval-claim check matched the system's own disclaimer, so every answer was refused</td><td>Fixed, with regression tests. Lesson: test a rule against the system's own output</td></tr>
+<tr><td>5</td><td>Locomotive facts layer, contributions, disagreement tracking</td><td>Facts read from public pages disagreed (scrapping dates of the T1 class; a Flying Scotsman location listing that looked stale)</td><td>The conflict became a feature: both values are kept and flagged, a curator resolves it, and old status and location facts are marked for re-checking</td></tr>
+</table>
+
+<h2>8. Running Prototype and How to Run It</h2>
+<p>Repository: <b>https://github.com/dmollfulleda/applied-ai-system-project</b>. Contents: application (<code>roundhouse/</code>), scripts, 161 tests, documentation, and a CI workflow. The generated sample sheets are not committed (they are large); one command creates them. No real drawings, donor details or keys are in the repository.</p>
+<pre>pip install -r requirements.txt           # Flask, Pillow, numpy, requests
+python -m roundhouse loco-seed --accept-for-demo   # demo locomotive facts (throwaway data)
+python -m roundhouse serve                 # workbench at http://127.0.0.1:5000
+python -m pytest                           # 161 tests, about 50 s
+python scripts/evaluate_ask.py             # 71 Ask cases, prints pass/fail
+python scripts/make_synthetic_data.py data/synthetic &amp;&amp; python scripts/demo.py data/synthetic   # scripted walk-through</pre>
+<p>In Visual Studio Code, open the repository folder and press F5: <i>Start the Roundhouse</i> installs the requirements, loads the demo data and opens the page. The <code>--accept-for-demo</code> flag marks the seed facts verified only so they can be seen at once, and skips the curator check on purpose; it must be used only on a throwaway data folder. Without the flag the seed facts load as unreviewed candidates.</p>
 <p>The scripted demo shows the normal and exception paths: a duplicate upload, a poor scan, a rights-blocked sheet, a curator correction, an engineer-only decision (a curator is refused), a cited research set, and a set going stale after a late conflict. Its transcript is in <code>docs/results/demo_transcript.txt</code>.</p>
 <div class="todo"><b>Recorded demo: not yet done.</b> A screen recording of the workbench following the transcript should be added and linked here.</div>
 
-<h2>9. Validation</h2>
+<h2>9. Validation Evidence</h2>
 <h3>9.1 Automated tests</h3>
-<p>155 tests cover registration and fixity, quality routing, extraction and rules, review, the authority boundary, relations, search and research sets, export and audit, and one run with real OCR. The tests that matter most for the design are the authority tests (only the Engineer can decide; no other code path writes engineering status; extractor output cannot smuggle a status) and the traceability tests (no region, no verification).</p>
+<p>161 tests cover registration and fixity, quality routing, extraction and rules, review, the authority boundary, relations, search and research sets, export and audit, and one run with real OCR. The tests that matter most for the design are the authority tests (only the Engineer can decide; no other code path writes engineering status; extractor output cannot smuggle a status) and the traceability tests (no region, no verification).</p>
 <h3>9.2 Measurements on generated data</h3>
 <p>Data: 78 sheets from a seeded generator (50 base, 8 duplicates, 6 revisions, 10 poor scans, 4 conflict sheets) with a generated answer key.</p>
 <table>
@@ -310,17 +320,32 @@ make eval           # reproduce the measurements in Section 9</pre>
 </table>
 <p>Until these exist, the supportable claim is: <i>the design is implemented, its controls are tested, and its behaviour on generated data matches the plan.</i> It is not: the tool works for real archives.</p>
 
-<h2>10. Risks, Limitations and Next Steps</h2>
+<h2>10. How Does the System Work?</h2>
+<p>Seen from a user, the bank works in two linked paths and one rule: <b>nothing is trusted until a person verifies it</b>.</p>
+<table>
+<tr><th style="width:5%">Step</th><th style="width:27%">What happens</th><th>What protects it</th></tr>
+<tr><td>1</td><td>A volunteer registers a scan of a drawing, with where it came from and its rights.</td><td>The original is stored once and never changed (write-once, with a checksum). A weekly check detects any change.</td></tr>
+<tr><td>2</td><td>The system reads the title block and proposes values (drawing number, class, revision).</td><td>Every proposal is only a <i>candidate</i> and points at the image region it came from. Rules flag low confidence, bad formats, duplicates and conflicts.</td></tr>
+<tr><td>3</td><td>A curator checks each value beside the source crop and accepts, corrects, rejects or asks for more information.</td><td>The curator's name, time and reason are recorded. A value with no source region cannot be accepted.</td></tr>
+<tr><td>4</td><td>Anyone adds what they know about a locomotive (a location, wheel arrangement, builder, status) with a link or a note on how they know it.</td><td>The contribution is a candidate and is invisible until a curator verifies it. Limits stop one person flooding the queue. Where sources disagree, both values are shown and flagged; old status and location facts are marked for re-checking.</td></tr>
+<tr><td>5</td><td>People search or ask in plain language ("What is the wheel arrangement of Union Pacific 4014?").</td><td>Answers come only from verified records and quote their source and date. With no evidence the system says so. It refuses to claim a drawing is safe or approved, and a self-check replaces any draft that mentions something outside its evidence.</td></tr>
+<tr><td>6</td><td>An engineer is asked about a drawing that needs an engineering decision.</td><td>Only the Engineer role can set engineering status. No other role or automated step can.</td></tr>
+</table>
+<p><b>Normal and exception paths.</b> The scripted demo and the evaluation exercise both: a duplicate upload is refused; a poor scan is sent back for rescanning; a rights-blocked sheet is catalogued by hand; a curator is refused an engineer-only decision; an unverified locomotive fact is not quoted; a late conflict makes a released set stale; a corrupted master is locked and blocks export. Section 9 lists the evidence for each.</p>
+
+<h2>11. Risks, Limitations and Next Steps</h2>
 <ul>
 <li><b>Stakeholder evidence is missing.</b> Interview first; it may change priorities, including whether photographs or works records matter more than drawings.</li>
 <li><b>Real drawings will be harder.</b> Expect lower extraction accuracy and more review effort; the controls are designed so errors surface, not so they are absent.</li>
 <li><b>Media coverage.</b> Photographs and works records need configurable metadata profiles. Audio and video are out of scope.</li>
 <li><b>Security.</b> Real authentication, HTTPS, encryption at rest and off-site backup are required before any real deployment.</li>
+<li><b>Contributor identity.</b> Names come from a header stand-in, so a contributor name can be faked, and the only abuse control is a per-person limit on waiting contributions. Real login and review of repeat contributors are needed before public use.</li>
+<li><b>Locomotive facts are unreviewed.</b> The seed facts were read from public web pages and have not yet been checked against their sources by a person.</li>
 <li><b>Scale.</b> Extraction should move to a queue before larger collections.</li>
 <li><b>Rights.</b> The bank stores and shows items only as their rights class allows; policy belongs to the collections committee.</li>
 </ul>
 
-<h2>11. AI Assistance Disclosure</h2>
+<h2>12. AI Assistance Disclosure</h2>
 <p>An AI assistant (Claude) produced most of the prototype code, tests, the synthetic-data generator and evaluation scripts, and the first draft of this report, working from my Assignment 2 design and under my direction. Tesseract OCR is a tool in the running prototype, not an assistant. In the product, AI output is never an authority: it is a labelled candidate until a person verifies it, and only the Engineer role can set engineering status.</p>
 <p><b>Rejected or revised AI output</b> (from running the system): the first sample sheets were far too large and were regenerated as grayscale; the first OCR line grouping merged columns and gave 26% revision recall until fixed; the first generator overlapped drawings with the title block, truncating numbers; several first tests asserted behaviour the code did not promise and were rewritten; and the demo exposed three logic defects (Section 9.3). The AI also evaluated on data it generated, which flatters the results, so the figures are labelled accordingly throughout.</p>
 <p><b>Limits.</b> The AI could not run the interview or human studies, could not confirm any provider’s data terms, and wrote fluently about things that must still be checked against the code and tests. A full log is in <code>docs/AI_USE_LOG.md</code>.</p>

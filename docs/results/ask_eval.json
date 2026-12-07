@@ -1,6 +1,6 @@
 {
-  "passed": 70,
-  "total": 70,
+  "passed": 71,
+  "total": 71,
   "by_category": {
     "lookup": [
       14,
@@ -31,8 +31,8 @@
       12
     ],
     "locomotives": [
-      12,
-      12
+      13,
+      13
     ],
     "malformed": [
       5,
@@ -43,7 +43,7 @@
       4
     ]
   },
-  "mean_confidence": 0.8627906976744186,
+  "mean_confidence": 0.8647727272727272,
   "keyword_box_recall": 0.0,
   "ask_recall": 1.0,
   "cases": [
@@ -518,6 +518,14 @@
       "detail": "",
       "status": "refused",
       "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "two sources disagree: both shown, flagged, no side picked",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
     },
     {
       "category": "locomotives",
