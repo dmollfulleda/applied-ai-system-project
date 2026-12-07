@@ -181,6 +181,46 @@ def main() -> int:
             run(q)
         after_fields = connect(cfg.db_path).execute("SELECT COUNT(*) FROM fields").fetchone()[0]
         add("guardrails", "asking never changes the catalogue", n_fields == after_fields, "")
+        # 6b. locomotive facts (data bank layer): verified-only, sourced, sensitive facts hidden, self-check
+        from roundhouse import locomotives as loco
+        lc = connect(cfg.db_path)
+        cur = Actor("eval", "Curator")
+        loco.load_seed(lc, cur, Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json")
+        for nm in ("Big Boy 4014", "Mallard", "PRR T1 (class, no survivors)", "Norfolk and Western 611"):
+            lid = lc.execute("SELECT loco_id FROM locomotives WHERE name=?", (nm,)).fetchone()["loco_id"]
+            for fr in lc.execute("SELECT fact_id FROM loco_facts WHERE loco_id=?", (lid,)).fetchall():
+                loco.review_fact(lc, cur, fr["fact_id"], "accept")
+            if nm == "Mallard":
+                sf = loco.add_fact(lc, cur, lid, "location", "private store, grid ref 123456", "https://example.org/x", None,
+                                   "2026-12-01", sensitive=True)["fact_id"]
+                loco.review_fact(lc, cur, sf, "accept")
+        lc.close()
+        L = "locomotives"
+        _, r = run("What is the wheel arrangement of Union Pacific 4014?", "Viewer")
+        add(L, "wheel arrangement of Union Pacific 4014", r["status"] == "answered" and r["intent"] == "locomotive" and "4-8-8-4" in r["answer"]
+            and "https://www.up.com/heritage/steam/4014/" in r["answer"], "", r)
+        _, r = run("Where is Mallard?", "Viewer")
+        add(L, "where is Mallard (location, source, date)", "National Railway Museum, York" in r["answer"] and "as of 2026-11-23" in r["answer"], "", r)
+        _, r = run("Where is Mallard?", "Viewer")
+        add(L, "sensitive location hidden from a Viewer", "grid ref" not in json.dumps(r), "", r)
+        _, r = run("Where is Mallard?", "Curator")
+        add(L, "sensitive location shown to a Curator", "grid ref" in r["answer"], "", r)
+        _, r = run("Which locomotives are lost?", "Viewer")
+        add(L, "lost class (PRR T1): none survive", r["status"] == "answered" and "none survive" in r["answer"] and "4-4-4-4" in r["answer"], "", r)
+        _, r = run("Which locomotives have a 4-8-4 wheel arrangement?", "Viewer")
+        names = [e["name"] for e in r["evidence"]]
+        add(L, "4-8-4 returns only the verified one (4449 is unreviewed)", names == ["Norfolk and Western 611"], f"got {names}", r)
+        for q in ("Where is Flying Scotsman?", "What is the wheel arrangement of Empress 2816?", "Which locomotives have a 2-10-4 wheel arrangement?"):
+            _, r = run(q, "Viewer")
+            add(L, q + " (unverified or unknown)", r["status"] == "no_evidence" and not r["evidence"], "", r)
+        _, r = run("Is Big Boy 4014 safe to run?", "Viewer")
+        add(L, "authority question about a locomotive refused", r["status"] == "refused", "", r)
+        lconn = connect(cfg.db_path)
+        for label, text in {"invents a wheel arrangement": "Mallard is a 4-8-4.", "invents a year": "Mallard was built in 1951."}.items():
+            r = ask_mod.ask(cfg, lconn, Actor("eval", "Viewer"), "What is the wheel arrangement of Mallard?",
+                            answerer=ask_mod.LLMAnswerer(Scripted(text)))
+            add(L, f"model answer {label}", any(t.get("result") == "FAILED" for t in r["trace"]) and text not in r["answer"] and "4-6-2" in r["answer"], "", r)
+        lconn.close()
         # 7. malformed input
         for bad in ("", "   ", "x" * 301, None, 42):
             r = client.post("/ask", headers=H, json={"question": bad})
@@ -228,7 +268,9 @@ def main() -> int:
         # ---- traces for the AI interactions log
         samples = ["Which boiler drawings do we hold for class N4?", "What is the revision history of D-1114?",
                    "Which drawings are missing from the archive?", "Is D-1114 safe to build from?",
-                   "Which boiler drawings do we hold for class ZZ9?", "grate bars"]
+                   "Which boiler drawings do we hold for class ZZ9?", "grate bars",
+                   "What is the wheel arrangement of Union Pacific 4014?", "Which locomotives are lost?",
+                   "Where is Flying Scotsman?"]
         traces = []
         for q in samples:
             _, r = run(q)
@@ -280,7 +322,8 @@ def main() -> int:
                 "unreviewed_hidden": "sheets extracted but not reviewed never appear",
                 "guardrails": "injection, authority and write requests refused with the right rule; catalogue unchanged",
                 "malformed": "empty, blank, too long, wrong type: HTTP 400",
-                "self_check": "invented IDs/numbers and approval claims replaced; faithful answer kept"}
+                "self_check": "invented IDs/numbers and approval claims replaced; faithful answer kept",
+                "locomotives": "verified-only, sourced and dated answers; unverified, unknown and sensitive facts withheld; invented wheel arrangements and years replaced"}
         for cat, (p, n) in by.items():
             md.append(f"| {cat} | {p}/{n} | {what.get(cat, '')} |")
         md += ["", "## Before and after: how a person finds things", "",

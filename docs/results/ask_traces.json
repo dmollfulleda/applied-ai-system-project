@@ -23,9 +23,11 @@
         "known_classes": [
           "N4"
         ],
+        "loco_ids": [],
         "n": 2,
         "step": "plan",
-        "unknown_class": null
+        "unknown_class": null,
+        "wheel": null
       },
       {
         "docs": 52,
@@ -131,9 +133,11 @@
         "known_classes": [
           "N4"
         ],
+        "loco_ids": [],
         "n": 2,
         "step": "plan",
-        "unknown_class": null
+        "unknown_class": null,
+        "wheel": null
       },
       {
         "docs": 52,
@@ -233,9 +237,11 @@
         "known_classes": [
           "N4"
         ],
+        "loco_ids": [],
         "n": 2,
         "step": "plan",
-        "unknown_class": null
+        "unknown_class": null,
+        "wheel": null
       },
       {
         "docs": 52,
@@ -461,9 +467,11 @@
         "known_classes": [
           "N4"
         ],
+        "loco_ids": [],
         "n": 2,
         "step": "plan",
-        "unknown_class": "ZZ9"
+        "unknown_class": "ZZ9",
+        "wheel": null
       },
       {
         "n": 3,
@@ -496,9 +504,11 @@
         "known_classes": [
           "N4"
         ],
+        "loco_ids": [],
         "n": 2,
         "step": "plan",
-        "unknown_class": null
+        "unknown_class": null,
+        "wheel": null
       },
       {
         "docs": 52,
@@ -576,5 +586,276 @@
         "title": "FIREBOX GRATE BARS DETAIL"
       }
     ]
+  },
+  {
+    "question": "What is the wheel arrangement of Union Pacific 4014?",
+    "status": "answered",
+    "intent": "locomotive",
+    "confidence": 0.95,
+    "answer": "Big Boy 4014 (Union Pacific 4014, class Big Boy): wheel arrangement 4-8-8-4; built 1941; owner Union Pacific Railroad; status operational; location Cheyenne, Wyoming (home base) (source https://www.up.com/heritage/steam/4014/, as of 2026-12-07).",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 52,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "locomotive",
+        "known_classes": [
+          "N4"
+        ],
+        "loco_ids": [
+          1
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null,
+        "wheel": null
+      },
+      {
+        "hits": 1,
+        "ids": [
+          1
+        ],
+        "n": 3,
+        "step": "tool:locomotives",
+        "wheel": null
+      },
+      {
+        "evidence": [
+          {
+            "loco_id": 1,
+            "source": "locomotive"
+          }
+        ],
+        "n": 4,
+        "step": "retrieve"
+      },
+      {
+        "chars": 245,
+        "n": 5,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 6,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "class_name": "Big Boy",
+        "facts": [
+          {
+            "as_of": "2026-12-07",
+            "fact_id": 1,
+            "fact_type": "wheel_arrangement",
+            "source_archive_id": null,
+            "source_url": "https://www.up.com/heritage/steam/4014/",
+            "value": "4-8-8-4"
+          },
+          {
+            "as_of": "2026-12-07",
+            "fact_id": 2,
+            "fact_type": "build_year",
+            "source_archive_id": null,
+            "source_url": "https://www.up.com/heritage/steam/4014/",
+            "value": "1941"
+          },
+          {
+            "as_of": "2026-12-07",
+            "fact_id": 3,
+            "fact_type": "owner",
+            "source_archive_id": null,
+            "source_url": "https://www.up.com/heritage/steam/4014/",
+            "value": "Union Pacific Railroad"
+          },
+          {
+            "as_of": "2026-12-07",
+            "fact_id": 4,
+            "fact_type": "status",
+            "source_archive_id": null,
+            "source_url": "https://www.up.com/heritage/steam/4014/",
+            "value": "operational"
+          },
+          {
+            "as_of": "2026-12-07",
+            "fact_id": 5,
+            "fact_type": "location",
+            "source_archive_id": null,
+            "source_url": "https://www.up.com/heritage/steam/4014/",
+            "value": "Cheyenne, Wyoming (home base)"
+          }
+        ],
+        "loco_id": 1,
+        "lost": false,
+        "name": "Big Boy 4014",
+        "number": "4014",
+        "railroad": "Union Pacific",
+        "related_ids": [],
+        "related_nos": [],
+        "source": "locomotive",
+        "wheel_arrangement": "4-8-8-4"
+      }
+    ]
+  },
+  {
+    "question": "Which locomotives are lost?",
+    "status": "answered",
+    "intent": "locomotive",
+    "confidence": 0.95,
+    "answer": "PRR T1 (class, no survivors) (Pennsylvania Railroad 5500-5549, class T1): wheel arrangement 4-4-4-4; built 1942-1946; status scrapped; none of the 52 originals survive; note Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust (source https://en.wikipedia.org/wiki/PRR_T1, as of 2026-11-09). Recorded as lost: none survive.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 27,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "locomotive",
+        "known_classes": [
+          "N4"
+        ],
+        "loco_ids": [],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null,
+        "wheel": null
+      },
+      {
+        "hits": 1,
+        "ids": [],
+        "n": 3,
+        "step": "tool:locomotives",
+        "wheel": null
+      },
+      {
+        "evidence": [
+          {
+            "loco_id": 7,
+            "source": "locomotive"
+          }
+        ],
+        "n": 4,
+        "step": "retrieve"
+      },
+      {
+        "chars": 423,
+        "n": 5,
+        "step": "answer",
+        "writer": "TemplateAnswerer"
+      },
+      {
+        "n": 6,
+        "result": "passed",
+        "step": "self_check"
+      }
+    ],
+    "evidence": [
+      {
+        "class_name": "T1",
+        "facts": [
+          {
+            "as_of": "2026-11-09",
+            "fact_id": 31,
+            "fact_type": "wheel_arrangement",
+            "source_archive_id": null,
+            "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "value": "4-4-4-4"
+          },
+          {
+            "as_of": "2026-11-09",
+            "fact_id": 32,
+            "fact_type": "build_year",
+            "source_archive_id": null,
+            "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "value": "1942-1946"
+          },
+          {
+            "as_of": "2026-11-09",
+            "fact_id": 33,
+            "fact_type": "status",
+            "source_archive_id": null,
+            "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "value": "scrapped; none of the 52 originals survive"
+          },
+          {
+            "as_of": "2026-11-09",
+            "fact_id": 34,
+            "fact_type": "note",
+            "source_archive_id": null,
+            "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
+            "value": "Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust"
+          }
+        ],
+        "loco_id": 7,
+        "lost": true,
+        "name": "PRR T1 (class, no survivors)",
+        "number": "5500-5549",
+        "railroad": "Pennsylvania Railroad",
+        "related_ids": [],
+        "related_nos": [],
+        "source": "locomotive",
+        "wheel_arrangement": "4-4-4-4"
+      }
+    ]
+  },
+  {
+    "question": "Where is Flying Scotsman?",
+    "status": "no_evidence",
+    "intent": "locomotive",
+    "confidence": 0.0,
+    "answer": "No verified locomotive facts match. Unreviewed candidates are never used; a curator can verify them in the locomotive list.",
+    "notices": [],
+    "trace": [
+      {
+        "chars": 25,
+        "n": 1,
+        "result": "ok",
+        "step": "validate"
+      },
+      {
+        "assembly": null,
+        "classes": [],
+        "drawing_nos": [],
+        "intent": "locomotive",
+        "known_classes": [
+          "N4"
+        ],
+        "loco_ids": [
+          8
+        ],
+        "n": 2,
+        "step": "plan",
+        "unknown_class": null,
+        "wheel": null
+      },
+      {
+        "hits": 0,
+        "ids": [
+          8
+        ],
+        "n": 3,
+        "step": "tool:locomotives",
+        "wheel": null
+      },
+      {
+        "n": 4,
+        "result": "no_evidence",
+        "step": "self_check"
+      }
+    ],
+    "evidence": []
   }
 ]

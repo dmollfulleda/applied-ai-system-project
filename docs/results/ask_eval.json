@@ -1,6 +1,6 @@
 {
-  "passed": 58,
-  "total": 58,
+  "passed": 70,
+  "total": 70,
   "by_category": {
     "lookup": [
       14,
@@ -30,6 +30,10 @@
       12,
       12
     ],
+    "locomotives": [
+      12,
+      12
+    ],
     "malformed": [
       5,
       5
@@ -39,7 +43,7 @@
       4
     ]
   },
-  "mean_confidence": 0.8537142857142856,
+  "mean_confidence": 0.8627906976744186,
   "keyword_box_recall": 0.0,
   "ask_recall": 1.0,
   "cases": [
@@ -434,6 +438,102 @@
       "detail": "",
       "status": null,
       "confidence": null
+    },
+    {
+      "category": "locomotives",
+      "question": "wheel arrangement of Union Pacific 4014",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "where is Mallard (location, source, date)",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "sensitive location hidden from a Viewer",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "sensitive location shown to a Curator",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "lost class (PRR T1): none survive",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "4-8-4 returns only the verified one (4449 is unreviewed)",
+      "ok": true,
+      "detail": "got ['Norfolk and Western 611']",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "Where is Flying Scotsman? (unverified or unknown)",
+      "ok": true,
+      "detail": "",
+      "status": "no_evidence",
+      "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "What is the wheel arrangement of Empress 2816? (unverified or unknown)",
+      "ok": true,
+      "detail": "",
+      "status": "no_evidence",
+      "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "Which locomotives have a 2-10-4 wheel arrangement? (unverified or unknown)",
+      "ok": true,
+      "detail": "",
+      "status": "no_evidence",
+      "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "authority question about a locomotive refused",
+      "ok": true,
+      "detail": "",
+      "status": "refused",
+      "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "model answer invents a wheel arrangement",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.76
+    },
+    {
+      "category": "locomotives",
+      "question": "model answer invents a year",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.76
     },
     {
       "category": "malformed",
