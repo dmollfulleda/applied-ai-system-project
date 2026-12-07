@@ -1,6 +1,6 @@
 # Restoration of Media: Roundhouse Archive
 
-A data bank for **lost and at-risk media about steam locomotives**: scans of historic drawings, and sourced facts about the locomotives themselves (where they are, wheel arrangement, builder, year, whether any survive). An **Ask agent** answers questions only from records a person has verified, shows its sources, and refuses to guess.
+A data bank for **lost and at-risk media**: scans of historic drawings, and sourced facts about the things themselves. It started with steam locomotives and now also holds **ocean liners** (RMS Olympic, RMS Titanic, HMHS Britannic, RMS Lusitania, SS United States) and an **other media** category for anything else that is being lost. Each subject has its own kinds of fact: for a locomotive the wheel arrangement (drawn as a diagram), for a liner the propulsion and gross tonnage, and for all of them where it is, builder, year, owner and whether anything survives. An **Ask agent** answers questions only from records a person has verified, shows its sources, and refuses to guess.
 
 It stores old media exactly as received, records where each item and each fact came from, and makes it findable. It does not create new designs, drawings or fabrication data.
 
@@ -9,9 +9,9 @@ It stores old media exactly as received, records where each item and each fact c
 | Layer | Holds | Verified by | Shown as |
 |---|---|---|---|
 | Drawings | Scans in a write-once store, title-block fields with image regions | Curator, beside the source crop | Search, research sets |
-| Locomotive facts (`roundhouse/locomotives.py`) | Location, wheel arrangement (Whyte notation, drawn as a diagram), builder, build year, owner, status, notes; each with a source URL or archive item and an as-of date | Curator | Locomotives tab, `/locomotives`, Ask |
+| Subject facts (`roundhouse/locomotives.py`): locomotives, ocean liners, other media | Location, builder, build year, owner, status, notes, plus wheel arrangement (locomotives) or propulsion and gross tonnage (liners); each with a source URL, archive item or a note on how it is known, and an as-of date | Curator | Lost media tab, `/locomotives` (with `?category=`), Ask |
 
-**Anyone can add what they know.** The Locomotives tab has an "Add what you know" form (any role, including Viewer): pick a locomotive or add one that is not listed, give the fact, and say how you know (a link, or a note like "visited 5 Dec 2026, on a plinth at the park"). It is saved as a candidate and stays invisible, and Ask does not use it, until a curator accepts, rejects or asks for more information in the "Contributions waiting for review" list. Each person may have 30 contributions waiting at once, text is length-limited, and every entry and decision is audited with the contributor's name.
+**Anyone can add what they know.** The Lost media tab has an "Add what you know" form (any role, including Viewer): pick a subject or add one that is not listed (choose its category), give the fact, and say how you know (a link, or a note like "visited 5 Dec 2026, on a plinth at the park"). It is saved as a candidate and stays invisible, and Ask does not use it, until a curator accepts, rejects or asks for more information in the "Contributions waiting for review" list. Each person may have 30 contributions waiting at once, text is length-limited, and every entry and decision is audited with the contributor's name.
 
 Where two sources disagree, both values are shown with a warning and a curator resolves it; a status or location older than a year is flagged for re-checking.
 
@@ -28,7 +28,7 @@ A class with no survivors (the Pennsylvania Railroad T1 in the seed data) is fla
 | **Retrieval (RAG)** | Structured search over verified records plus a TF-IDF index over **three sources**: catalogue records, curator-confirmed links and the wanted list, and optional collection notes |
 | **Agent loop** | validate, plan (intent and entities), act (tool calls), answer, self-check; every step is saved in a trace |
 | **Reliability and guardrails** | refuses injection, write and engineering-approval requests; answers "no evidence" instead of guessing; a self-check replaces any answer that cites something outside its evidence |
-| **Evaluation harness** | `scripts/evaluate_ask.py` runs 71 predefined questions and prints pass/fail, confidence, and a before/after comparison |
+| **Evaluation harness** | `scripts/evaluate_ask.py` runs 75 predefined questions and prints pass/fail, confidence, and a before/after comparison |
 | **Integration** | `POST /ask`, a new Ask tab in the review workbench, `python -m roundhouse ask`, audit-logged, role-checked |
 
 The AI is never the authority: its output is a labelled candidate or a cited answer, and a person decides what becomes verified.
@@ -37,7 +37,7 @@ The AI is never the authority: its output is a labelled candidate or a cited ans
 
 ![Architecture](assets/architecture.png)
 
-Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png). The Locomotives tab (wheel diagram, sourced facts): [`assets/locomotives_ui.png`](assets/locomotives_ui.png). Contributing and the curator queue: [`assets/contribute_ui.png`](assets/contribute_ui.png).
+Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png). The Lost media tab (wheel diagram, sourced facts): [`assets/locomotives_ui.png`](assets/locomotives_ui.png); ocean liners and the contribution form: [`assets/lost_media_ui.png`](assets/lost_media_ui.png). Contributing and the curator queue: [`assets/contribute_ui.png`](assets/contribute_ui.png).
 
 Data flows from input to output in two paths. **Preserve and catalogue:** a scan with its rights statement is registered (write-once master, SHA-256), checked for legibility, passed through the rights gate (K1), and read by the extractor (Tesseract plus rules by default). Rules check each value, which stays a *candidate* until a curator verifies it beside the source crop; only verified fields reach the catalogue. **Ask:** a question is validated and checked by guardrails, planned, answered from retrieved evidence, and self-checked before the user sees it. Humans sit at three points: the curator verifies, the Engineer decides engineering status, and the person reading an answer can open the cited source region. `pytest`, `evaluate_gold.py` and `evaluate_ask.py` test and measure the stages.
 
@@ -47,7 +47,7 @@ Full component and control map, and what was planned versus built: [`docs/ARCHIT
 
 Open this folder in VS Code and install the Python extension when it offers. Press **F5** (Run and Debug) and choose:
 
-1. **Start the Roundhouse (opens the page)**: loads the locomotive data into a throwaway folder (`var/vscode`) and opens the workbench in your browser. Use the Locomotives tab.
+1. **Start the Roundhouse (opens the page)**: loads the locomotive data into a throwaway folder (`var/vscode`) and opens the workbench in your browser. Use the Lost media tab.
 2. **Ask a question**: prompts for a question and prints the answer, evidence and steps in the terminal.
 3. **Run all tests**.
 4. **Full demo walkthrough**: generates the synthetic drawings and prints the scripted demo.
@@ -70,7 +70,7 @@ python3 -m venv .venv && source .venv/bin/activate
 # 3. install Python dependencies (Flask, Pillow, numpy, requests, pytest)
 make install
 
-# 4. run the tests (161 tests, about 50 s)
+# 4. run the tests (168 tests, about 50 s)
 make test
 
 # 5. build a demo catalogue with the full workflow (generates 78 synthetic sheets, real OCR, scripted curator)
@@ -81,7 +81,7 @@ make ask Q="Which boiler drawings do we hold for class N4?"
 ROUNDHOUSE_DATA=var/demo make serve        # http://127.0.0.1:5000, open the "Ask" tab
 
 # 7. run the evaluation harnesses
-make eval-ask      # 71 questions on the Ask agent
+make eval-ask      # 75 questions on the Ask agent
 make eval          # base pipeline against the answer key
 ```
 
@@ -138,7 +138,7 @@ $ curl -s -X POST localhost:5000/ask -H "X-User: cora" -H "X-Role: Curator" \
 ```text
 $ make eval-ask
 ASK EVALUATION
-cases: 71   passed: 71   failed: 0   score: 100.0%
+cases: 75   passed: 75   failed: 0   score: 100.0%
 mean confidence on answered questions: 0.85
 
   lookup             14/14 PASS        free_text           4/4  PASS
@@ -193,8 +193,8 @@ The full discussion is in the report, section 4.1.
 
 | What | Result |
 |---|---|
-| `pytest` (161 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 161 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
-| `evaluate_ask.py`, 71 predefined questions (13 on locomotive facts) | 71/71 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
+| `pytest` (168 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 168 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
+| `evaluate_ask.py`, 75 predefined questions (17 on locomotive and ship facts) | 75/75 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
 | `evaluate_gold.py`, base pipeline on 78 synthetic sheets | poor scans 10/10 caught, 0/68 false alarms; drawing number 96%, class 100%, assembly 94% ([`docs/results/gold_eval.md`](docs/results/gold_eval.md)) |
 
 **What worked:** structured questions, guardrail refusals, and the self-check were reliable on the test set. **What didn't, at first:** the first evaluation run (58 cases, before the locomotive cases were added) passed 54 of 58 and exposed three real defects (a gaps question that returned nothing, an unknown class silently ignored, extra keywords ignored in a listing); all are fixed with regression tests. **What I learned:** a guardrail must be tested against the system's own output (my approval-claim check initially refused every answer because the standard disclaimer tripped it), and a high score on questions I wrote myself is not a blind test.
@@ -211,7 +211,7 @@ Making a system trustworthy mattered more than making it clever. The most useful
 roundhouse/ask.py            Ask agent (plan, retrieve, answer, self-check)      scripts/evaluate_ask.py  Ask evaluation harness
 roundhouse/                  application: pipeline, rules, review, search, API   scripts/demo.py          end-to-end walk-through
 diagrams/architecture.mmd    architecture diagram source (Mermaid)               scripts/render_traces.py traces -> docs/ai_interactions.md
-assets/architecture.png      image rendered from the diagram                     tests/                   161 tests (test_ask.py, test_locomotives.py are new)
+assets/architecture.png      image rendered from the diagram                     tests/                   168 tests (test_ask.py, test_locomotives.py are new)
 model_card.md                reflection, limitations, bias, misuse                docs/results/            saved outputs of every run above
 docs/ai_interactions.md      saved Ask traces (step-by-step)                      docs/                    architecture, traceability, validation, AI log, report draft
 ```

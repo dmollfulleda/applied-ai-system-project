@@ -63,7 +63,9 @@ STOP = set("a an and are as at be by do does for from has have how i in is it it
 WHYTE_TOKEN = re.compile(r"(?<![\w-])\d{1,2}(?:-\d{1,2}){2,4}(?![\w-])")
 LOCO_WORDS = re.compile(
     r"\bwheel arrangements?\b|\bwhyte\b|\bsurviv\w+|\bscrapped\b|\blost locomotives?\b|\blocomotives? (that )?(are|were|is) lost\b|"
-    r"\b(which|what|any) (steam )?locomotives\b|\bwhere is (the )?(locomotive|engine)\b|\bwho built\b", re.I)
+    r"\b(which|what|any) (steam )?(locomotives|ocean liners|liners|ships)\b|\bwhere is (the )?(locomotive|engine|ship|liner)\b|\bwho built\b|"
+    r"\bocean liners?\b|\b(shipwreck|wreck|sunk|sank)\b|\bgross tonnage\b", re.I)
+DESIGNATORS = re.compile(r"^(rms|ss|hmhs|hms|sv|mv|ms)\s+")
 YEAR = re.compile(r"\b(1[6-9]\d\d|20\d\d)\b")
 SYNONYMS = {"valve gear": "valve_gear", "running gear": "running_gear", "general arrangement": "general_arrangement",
             "frame": "frames", "cylinder": "cylinders", "pipe": "piping", "pipes": "piping", "appliance": "appliances"}
@@ -166,15 +168,19 @@ class Answerer(Protocol):
 
 
 def _loco_line(e: dict) -> str:
-    labels = {"wheel_arrangement": "wheel arrangement", "builder": "builder", "build_year": "built", "owner": "owner",
-              "status": "status", "location": "location", "note": "note"}
+    labels = {"wheel_arrangement": "wheel arrangement", "propulsion": "propulsion", "gross_tonnage": "gross tonnage",
+              "builder": "builder", "build_year": "built", "owner": "owner", "status": "status", "location": "location",
+              "note": "note"}
     order = list(labels)
     groups: dict[tuple, list[dict]] = {}
     for f in sorted(e["facts"], key=lambda f: order.index(f["fact_type"])):
         groups.setdefault((f["source_url"] or f["source_archive_id"] or ("contributor note: " + f["source_note"]), f["as_of"]), []).append(f)
     bits = ["; ".join(f"{labels[f['fact_type']]} {f['value']}" for f in fs) + f" (source {src}, as of {asof})"
             for (src, asof), fs in groups.items()]
-    lost = " Recorded as lost: none survive." if e["lost"] else ""
+    lost = ""
+    if e["lost"]:
+        lost = (" Recorded as lost: none survive." if e.get("category", "locomotive") == "locomotive"
+                else " Recorded as lost: no intact ship survives.")
     for c in e.get("conflicts", []):
         lost += (f" Sources disagree on {c['fact_type'].replace('_', ' ')}: " +
                  " versus ".join(f"{v['value']} (as of {v['as_of']})" for v in c["values"]) + "; a curator has not resolved this.")
@@ -199,7 +205,7 @@ class TemplateAnswerer:
         rel = [e for e in evidence if e["source"] == "relation"]
         wnt = [e for e in evidence if e["source"] == "wanted"]
         notes = [e for e in evidence if e["source"] == "note"]
-        locs = [e for e in evidence if e["source"] == "locomotive"]
+        locs = [e for e in evidence if e["source"] == "subject"]
         parts = []
         for e in locs:
             parts.append(_loco_line(e))
@@ -307,7 +313,9 @@ def plan(cfg: Config, conn, question: str) -> dict:
     low = question.lower()
     loco_ids = []
     for r in conn.execute("SELECT loco_id, name, railroad, class_name, number FROM locomotives"):
-        if (r["name"].lower() in low or f"{r['railroad']} {r['number']}".lower() in low
+        short = DESIGNATORS.sub("", r["name"].lower())      # "Where is Titanic?" finds "RMS Titanic"
+        if (r["name"].lower() in low or (len(short) >= 5 and re.search(rf"(?<![\w-]){re.escape(short)}(?![\w-])", low))
+                or f"{r['railroad']} {r['number']}".lower() in low
                 or (len(r["number"]) >= 3 and re.search(rf"(?<![\w-]){re.escape(r['number'].lower())}(?![\w-])", low)
                     and not DRAWING_NO.search(question))):
             loco_ids.append(r["loco_id"])
@@ -321,7 +329,7 @@ def plan(cfg: Config, conn, question: str) -> dict:
         if re.search(rf"\b{a.replace('_', '[ _]')}\b", low):
             asm = a
     if loco_q:
-        intent = "locomotive"
+        intent = "subject"
     elif GAP_WORDS.search(question):
         intent = "gaps"
     elif nums and HISTORY_WORDS.search(question):
@@ -360,12 +368,12 @@ def ask(cfg: Config, conn, actor: Actor, question, answerer: Answerer | None = N
     p = plan(cfg, conn, q)
     tr.add("plan", **p)
 
-    if p["unknown_class"] and p["intent"] != "locomotive" and p["intent"] in ("listing", "free_text", "lookup"):
+    if p["unknown_class"] and p["intent"] != "subject" and p["intent"] in ("listing", "free_text", "lookup"):
         tr.add("guardrail", rule="unknown_class", result="no_evidence")
         return _refuse(conn, actor, q, "no_evidence", f"No verified records for class {p['unknown_class']}. "
                        f"Classes in the catalogue: {', '.join(p['known_classes']) or 'none yet'}.", tr, p["intent"])
 
-    if p["intent"] == "locomotive":
+    if p["intent"] == "subject":
         return _ask_locomotive(cfg, conn, actor, q, p, tr, answerer)
 
     idx = build_index(cfg, conn, notes_dir)
@@ -464,17 +472,20 @@ def ask(cfg: Config, conn, actor: Actor, question, answerer: Answerer | None = N
 def _loco_evidence(conn, actor, p) -> list[dict]:
     ids = p["loco_ids"]
     if not ids:
-        lost = True if re.search(r"\blost\b|scrapped|surviv", p.get("_q", ""), re.I) else None
-        hits = loco.search_locomotives(conn, actor, wheel=p["wheel"], lost=lost if p["wheel"] is None else None)
+        qq = p.get("_q", "")
+        lost = True if re.search(r"\blost\b|scrapped|surviv|\bsunk\b|\bsank\b|wreck|scuttled", qq, re.I) else None
+        cat = ("ocean_liner" if re.search(r"\bliners?\b|\bships?\b|\bvessels?\b", qq, re.I)
+               else "locomotive" if re.search(r"\blocomotives?\b|\bengines?\b", qq, re.I) or p["wheel"] else None)
+        hits = loco.search_locomotives(conn, actor, wheel=p["wheel"], lost=lost if p["wheel"] is None else None, category=cat)
         ids = [h["loco_id"] for h in hits]
     out = []
     for lid in ids[:10]:
         l = loco.get_locomotive(conn, actor, lid)
         if not l["facts"]:
             continue
-        out.append({"source": "locomotive", "loco_id": lid, "name": l["name"], "railroad": l["railroad"],
+        out.append({"source": "subject", "loco_id": lid, "name": l["name"], "railroad": l["railroad"],
                     "class_name": l["class_name"], "number": l["number"], "wheel_arrangement": l["wheel_arrangement"],
-                    "lost": l["lost"], "conflicts": l["conflicts"],
+                    "lost": l["lost"], "conflicts": l["conflicts"], "category": l["category"],
                     "facts": [{"fact_id": f["fact_id"], "stale": f["stale"], "fact_type": f["fact_type"], "value": f["value"],
                                "source_url": f["source_url"], "source_archive_id": f["source_archive_id"],
                                "source_note": f["source_note"], "as_of": f["as_of"]} for f in l["facts"]],
@@ -489,29 +500,29 @@ def _ask_locomotive(cfg, conn, actor, q, p, tr, answerer):
     tr.add("tool:locomotives", ids=p["loco_ids"], wheel=p["wheel"], hits=len(evidence))
     if not evidence:
         tr.add("self_check", result="no_evidence")
-        return _refuse(conn, actor, q, "no_evidence", "No verified locomotive facts match. Unreviewed candidates are "
-                       "never used; a curator can verify them in the locomotive list.", tr, "locomotive")
-    tr.add("retrieve", evidence=[{"source": "locomotive", "loco_id": e["loco_id"]} for e in evidence])
+        return _refuse(conn, actor, q, "no_evidence", "No verified facts match. Unreviewed candidates are "
+                       "never used; a curator can verify them in the Lost media tab.", tr, "subject")
+    tr.add("retrieve", evidence=[{"source": "subject", "loco_id": e["loco_id"]} for e in evidence])
     answerer = answerer or TemplateAnswerer()
-    draft = answerer.compose(q, "locomotive", evidence)
+    draft = answerer.compose(q, "subject", evidence)
     tr.add("answer", writer=type(answerer).__name__, chars=len(draft))
     notices: list[str] = []
     problems = self_check(cfg, conn, draft, evidence)
     if problems:
         tr.add("self_check", result="FAILED", problems=problems)
         notices.append("The drafted answer failed the evidence check and was replaced by the template answer.")
-        draft = TemplateAnswerer().compose(q, "locomotive", evidence)
+        draft = TemplateAnswerer().compose(q, "subject", evidence)
         problems2 = self_check(cfg, conn, draft, evidence)
         if problems2:
             tr.add("self_check", result="FAILED_AGAIN", problems=problems2)
-            return _refuse(conn, actor, q, "refused", "The evidence for this answer is no longer verified.", tr, "locomotive")
+            return _refuse(conn, actor, q, "refused", "The evidence for this answer is no longer verified.", tr, "subject")
     tr.add("self_check", result="passed" if not problems else "passed_after_fallback")
     conf = 0.95 if not problems else 0.76
     audit.log(conn, actor.name, actor.role, "ask", "question", None,
-              {"question": q, "status": "answered", "intent": "locomotive", "evidence": len(evidence),
+              {"question": q, "status": "answered", "intent": "subject", "evidence": len(evidence),
                "self_check": "fallback" if problems else "passed"}, prompt_version=PROMPT_VERSION)
     conn.commit()
-    return {"status": "answered", "answer": draft, "confidence": conf, "intent": "locomotive", "evidence": evidence,
+    return {"status": "answered", "answer": draft, "confidence": conf, "intent": "subject", "evidence": evidence,
             "notices": notices, "trace": tr.steps}
 
 
@@ -529,7 +540,7 @@ def self_check(cfg: Config, conn, answer: str, evidence: list[dict]) -> list[str
             p = rules.parse_drawing_no(cfg, m)
             if p:
                 nums |= {p["full"], p["base"]}
-    locs = [e for e in evidence if e["source"] == "locomotive"]
+    locs = [e for e in evidence if e["source"] == "subject"]
     for e in locs:
         ids |= set(e["related_ids"])
         nums |= {n for n in e["related_nos"]}

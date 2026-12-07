@@ -47,7 +47,7 @@
 </header>
 <nav id="tabs">
   <button data-t="intake" class="on">Intake</button><button data-t="review">Review queue</button>
-  <button data-t="search">Search</button><button data-t="locos">Locomotives</button><button data-t="ask">Ask</button><button data-t="packages">Packages</button>
+  <button data-t="search">Search</button><button data-t="locos">Lost media</button><button data-t="ask">Ask</button><button data-t="packages">Packages</button>
   <button data-t="wanted">Wanted list</button><button data-t="eng">Engineer</button>
 </nav>
 <main>
@@ -95,31 +95,31 @@
 </section>
 
 <section id="locos">
-  <div class="banner">Facts about steam locomotives: where they are, wheel arrangement, builder, status. Each fact shows its source and
+  <div class="banner">Facts about lost and at-risk things: steam locomotives, ocean liners and other media. Where they are, what they were, builder, status. Each fact shows its source and
     the date it was read. Unreviewed facts are hidden unless a curator asks for candidates.</div>
   <div class="card"><form id="locoForm"><div class="row">
-    <label class="f">Search<input type="text" name="q" placeholder="4014, Mallard, Roanoke"></label>
-    <label class="f">Wheel arrangement<input type="text" name="wheel" placeholder="4-8-4"></label>
+    <label class="f">Category<select name="category"><option value="">all</option><option value="locomotive">steam locomotive</option><option value="ocean_liner">ocean liner</option><option value="other">other media</option></select></label>
+    <label class="f">Search<input type="text" name="q" placeholder="4014, Titanic, Roanoke"></label>
+    <label class="f">Wheel arrangement (locomotives)<input type="text" name="wheel" placeholder="4-8-4"></label>
     <label class="f">Lost<select name="lost"><option value="">any</option><option value="1">lost only</option><option value="0">surviving</option></select></label>
     <label class="f"><span>Include candidates (curator)</span><input type="checkbox" name="include_candidates"></label></div>
     <button class="act" type="submit">Find</button></form></div>
   <div id="locoList"></div>
   <div class="card"><h3>Add what you know</h3>
-    <p class="muted">Know where a locomotive is, or a fact about it? Add it here. Your contribution is saved as a <b>candidate</b>:
+    <p class="muted">Know where a locomotive or ship is, or a fact about it? Add it here. Your contribution is saved as a <b>candidate</b>:
       nobody sees it, and Ask does not use it, until a curator checks it. Say how you know (a link, or a note such as "visited 5 Dec 2026, on display at the park").
       Mark a location <i>sensitive</i> if it is private property or should not be public.</p>
     <form id="contribForm">
       <div class="row">
-        <label class="f">Locomotive<select name="loco_id" id="contribLoco"><option value="">a locomotive not listed yet</option></select></label>
-        <label class="f">Fact<select name="fact_type"><option value="location">location</option><option value="wheel_arrangement">wheel arrangement (e.g. 4-6-2)</option>
-          <option value="builder">builder</option><option value="build_year">build year</option><option value="owner">owner</option>
-          <option value="status">status (operational, stored, scrapped...)</option><option value="note">other note</option></select></label>
+        <label class="f">Subject<select name="loco_id" id="contribLoco"><option value="">not listed yet</option></select></label>
+        <label class="f">Fact<select name="fact_type" id="contribType"></select></label>
         <label class="f">Value<input type="text" name="value" maxlength="300" required></label></div>
       <div class="row" id="newLoco">
-        <label class="f">Name (new locomotive)<input type="text" name="name" maxlength="120"></label>
-        <label class="f">Railroad<input type="text" name="railroad" maxlength="120"></label>
+        <label class="f">Category (new subject)<select name="category" id="contribCat"><option value="locomotive">steam locomotive</option><option value="ocean_liner">ocean liner</option><option value="other">other media</option></select></label>
+        <label class="f">Name<input type="text" name="name" maxlength="120"></label>
+        <label class="f"><span id="lblOp">Railroad</span><input type="text" name="railroad" maxlength="120"></label>
         <label class="f">Class<input type="text" name="class_name" maxlength="120"></label>
-        <label class="f">Number<input type="text" name="number" maxlength="120"></label></div>
+        <label class="f"><span id="lblId">Number</span><input type="text" name="number" maxlength="120"></label></div>
       <div class="row">
         <label class="f">Source link (optional)<input type="url" name="source_url" placeholder="https://..."></label>
         <label class="f">How do you know? (needed if no link)<input type="text" name="source_note" maxlength="300"></label>
@@ -228,19 +228,37 @@ async function loadQueue() {
 $("#refreshQueue").onclick = guard(loadQueue); $("#qAll").onchange = guard(loadQueue);
 
 
+const TYPES = {
+  locomotive: [["location","location"],["wheel_arrangement","wheel arrangement (e.g. 4-6-2)"],["builder","builder"],["build_year","build year"],["owner","owner"],["status","status (operational, stored, scrapped...)"],["note","other note"]],
+  ocean_liner: [["location","location (berth, wreck site)"],["propulsion","propulsion"],["gross_tonnage","gross tonnage"],["builder","builder"],["build_year","build year"],["owner","owner or line"],["status","status (in service, sunk, scrapped...)"],["note","other note"]],
+  other: [["location","location (where it is held)"],["builder","maker"],["build_year","year made"],["owner","owner or holder"],["status","status (lost, damaged, held...)"],["note","other note"]]};
+const CATLABEL = {locomotive: "steam locomotive", ocean_liner: "ocean liner", other: "other media"};
+let SUBJECTS = {};
+function setTypes(cat) {
+  $("#contribType").innerHTML = (TYPES[cat] || TYPES.locomotive).map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+}
+function syncContrib() {
+  const id = $("#contribLoco").value, cat = id ? (SUBJECTS[id] || "locomotive") : $("#contribCat").value;
+  $("#newLoco").style.display = id ? "none" : "";
+  $("#lblOp").textContent = cat === "ocean_liner" ? "Line or operator" : cat === "other" ? "Holder or maker" : "Railroad";
+  $("#lblId").textContent = cat === "ocean_liner" ? "Yard number or year" : cat === "other" ? "Identifier" : "Number";
+  setTypes(cat);
+}
+$("#contribCat").onchange = syncContrib;
 async function fillContrib() {
   const rs = await api("/locomotives").catch(() => []);
-  $("#contribLoco").innerHTML = '<option value="">a locomotive not listed yet</option>' +
-    rs.map(r => `<option value="${esc(r.loco_id)}">${esc(r.name)} (${esc(r.railroad)} ${esc(r.number)})</option>`).join("");
-  $("#newLoco").style.display = $("#contribLoco").value ? "none" : "";
+  SUBJECTS = Object.fromEntries(rs.map(r => [r.loco_id, r.category]));
+  $("#contribLoco").innerHTML = '<option value="">not listed yet</option>' +
+    rs.map(r => `<option value="${esc(r.loco_id)}">${esc(r.name)} (${esc(CATLABEL[r.category] || r.category)})</option>`).join("");
+  syncContrib();
 }
-$("#contribLoco").onchange = () => { $("#newLoco").style.display = $("#contribLoco").value ? "none" : ""; };
+$("#contribLoco").onchange = syncContrib;
 document.querySelector('[data-t="locos"]').addEventListener("click", () => fillContrib());
 $("#contribForm").onsubmit = guard(async ev => {
   ev.preventDefault();
   const f = Object.fromEntries(new FormData(ev.target).entries());
   let id = f.loco_id;
-  if (!id) id = (await api("/locomotives", {json: {name: f.name, railroad: f.railroad, class_name: f.class_name, number: f.number}})).loco_id;
+  if (!id) id = (await api("/locomotives", {json: {name: f.name, railroad: f.railroad, class_name: f.class_name, number: f.number, category: f.category}})).loco_id;
   await api(`/locomotives/${id}/facts`, {json: {fact_type: f.fact_type, value: f.value, source_url: f.source_url || null,
     source_note: f.source_note || null, as_of: f.as_of || "", sensitive: !!f.sensitive}});
   ev.target.reset(); fillContrib();
@@ -264,10 +282,10 @@ $("#loadQueueLoco").onclick = guard(async () => {
 async function showLoco(id, cand) {
   const l = await api(`/locomotives/${id}` + (cand ? "?include_candidates=1" : ""));
   const can = $("#role").value === "Curator";
-  $("#locoList").innerHTML = `<div class="card"><b>${esc(l.name)}</b> · ${esc(l.railroad)} ${esc(l.number)} · class ${esc(l.class_name)}
-    ${l.lost ? '<span class="pill cand">lost: none survive</span>' : ""}
+  $("#locoList").innerHTML = `<div class="card"><b>${esc(l.name)}</b> · <span class="pill">${esc(CATLABEL[l.category] || l.category)}</span> ${esc(l.railroad)} ${esc(l.number)} · class ${esc(l.class_name)}
+    ${l.lost ? '<span class="pill cand">lost</span>' : ""}
     ${(l.conflicts || []).map(c => `<div class="msg err">Sources disagree on ${esc(c.fact_type)}: ${c.values.map(v => esc(v.value) + " (as of " + esc(v.as_of) + ")").join(" versus ")}. A curator should reject one or correct it.</div>`).join("")}
-    <div>${l.wheel_svg || '<span class="muted">no verified wheel arrangement</span>'}</div>
+    <div>${l.wheel_svg || (l.category === "locomotive" ? '<span class="muted">no verified wheel arrangement</span>' : "")}</div>
     <table>${l.facts.map(f => `<tr><td>${esc(f.fact_type)}</td><td>${esc(f.value)}</td>
       <td class="muted">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">source</a>` : esc(f.source_archive_id)} · as of ${esc(f.as_of)}</td>
       <td><span class="pill ${f.status === "candidate" || f.status === "needs-info" ? "cand" : "ok"}">${esc(f.status)}</span>${f.stale ? ' <span class="pill cand">re-check: over a year old</span>' : ""}${f.sensitive ? ' <span class="pill cand">sensitive</span>' : ""}</td>
@@ -281,7 +299,7 @@ $("#locoForm").onsubmit = guard(async ev => {
   const p = new URLSearchParams(); new FormData(ev.target).forEach((v, k) => { if (v) p.set(k, v === "on" ? "1" : v); });
   const rs = await api("/locomotives?" + p), cand = p.get("include_candidates") === "1";
   $("#locoList").innerHTML = rs.length ? rs.map(r => `<div class="card"><a href="#" data-l="${r.loco_id}"><b>${esc(r.name)}</b></a>
-    · ${esc(r.railroad)} ${esc(r.number)} · ${esc(r.wheel_arrangement || "wheel arrangement not verified")}
+    · <span class="pill">${esc(CATLABEL[r.category] || r.category)}</span> ${esc(r.railroad)} ${esc(r.number)}${r.category === "locomotive" ? " · " + esc(r.wheel_arrangement || "wheel arrangement not verified") : ""}
     ${r.lost ? '<span class="pill cand">lost</span>' : ""}</div>`).join("") : "<p class='muted'>No verified locomotive facts match.</p>";
   document.querySelectorAll("[data-l]").forEach(a => a.onclick = guard(async e => { e.preventDefault(); showLoco(a.dataset.l, cand); }));
 });

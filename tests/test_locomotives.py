@@ -160,13 +160,15 @@ def test_duplicate_railroad_and_number_is_a_conflict(db):
 def test_seed_loads_as_unreviewed_candidates_and_is_idempotent(db):
     seed = Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json"
     first = loco.load_seed(db, CUR, seed)
-    assert first["locomotives"] == 10 and first["facts"] > 50
+    assert first["locomotives"] == 15 and first["facts"] > 80
     assert loco.search_locomotives(db, CUR) == []                    # nothing verified yet
     assert loco.load_seed(db, CUR, seed) == {"locomotives": 0, "facts": 0}
     data = json.loads(seed.read_text())
     assert all(f.get("source_url") and f.get("as_of") for l in data["locomotives"] for f in l["facts"])
     assert all(loco.WHYTE.match(f["value"]) for l in data["locomotives"] for f in l["facts"]
                if f["fact_type"] == "wheel_arrangement")
+    assert all(f["fact_type"] in loco.FACT_TYPES_BY_CATEGORY[l.get("category", "locomotive")]
+               for l in data["locomotives"] for f in l["facts"])
 
 
 def test_related_drawings_link_by_verified_class(api, extractor, db):
@@ -220,13 +222,13 @@ def accept_all_for(db, name):
 
 def test_ask_refuses_locomotive_questions_until_facts_are_verified(cfg, seeded):
     res = ask(cfg, seeded, VIEW, "What is the wheel arrangement of Big Boy 4014?")
-    assert res["status"] == "no_evidence" and res["intent"] == "locomotive"
+    assert res["status"] == "no_evidence" and res["intent"] == "subject"
 
 
 def test_ask_answers_with_source_and_date(cfg, seeded):
     accept_all_for(seeded, "Big Boy 4014")
     res = ask(cfg, seeded, VIEW, "What is the wheel arrangement of Union Pacific 4014?")
-    assert res["status"] == "answered" and res["intent"] == "locomotive"
+    assert res["status"] == "answered" and res["intent"] == "subject"
     assert "4-8-8-4" in res["answer"] and "Cheyenne" in res["answer"]
     assert "https://www.up.com/heritage/steam/4014/" in res["answer"] and "as of 2026-12-07" in res["answer"]
     assert [t["step"] for t in res["trace"]][-1] == "self_check"
@@ -353,7 +355,7 @@ def test_cli_seed_is_candidate_only_unless_demo_flag_is_given(tmp_path, capsys):
     main(["--data", str(tmp_path / "a"), "loco-seed", "--file", seed])
     assert '"accepted_for_demo"' not in capsys.readouterr().out
     main(["--data", str(tmp_path / "b"), "loco-seed", "--file", seed, "--accept-for-demo"])
-    assert '"accepted_for_demo": 63' in capsys.readouterr().out
+    assert '"accepted_for_demo": 98' in capsys.readouterr().out
 
 
 # ------------------------------------------------------------------ disagreement tracking and freshness
@@ -400,3 +402,89 @@ def test_ask_states_the_disagreement_and_does_not_pick_a_side(cfg, db):
     res = ask(cfg, db, VIEW, "Where is Dispute Engine?")
     assert res["status"] == "answered" and "Sources disagree on location" in res["answer"]
     assert "Park X" in res["answer"] and "Yard Y" in res["answer"] and "has not resolved" in res["answer"]
+
+
+# ------------------------------------------------------------------ other categories: ocean liners and other media
+def make_ship(db, actor=VOL, name="RMS Test", line="Test Line", cls="T-class", ident="1", category="ocean_liner"):
+    return loco.add_locomotive(db, actor, name, line, cls, ident, category)["loco_id"]
+
+
+def test_ocean_liner_has_its_own_fact_types(db):
+    lid = make_ship(db)
+    fact(db, lid, "gross_tonnage", "46,329 GRT")
+    fact(db, lid, "propulsion", "triple-expansion engines and a turbine")
+    with pytest.raises(BadRequest):
+        fact(db, lid, "wheel_arrangement", "4-6-2")                    # a locomotive-only fact
+    loco_id = make(db)
+    with pytest.raises(BadRequest):
+        fact(db, loco_id, "gross_tonnage", "100")                      # a ship-only fact
+
+
+def test_unknown_category_is_refused_and_other_takes_common_facts(db):
+    with pytest.raises(BadRequest):
+        loco.add_locomotive(db, VOL, "x", "y", "z", "1", "spaceship")
+    oid = make_ship(db, name="Lost Film", line="Archive", cls="film", ident="9", category="other")
+    fact(db, oid, "status", "lost: no known print")
+    with pytest.raises(BadRequest):
+        fact(db, oid, "propulsion", "n/a")
+
+
+def test_ship_has_no_wheel_diagram_and_category_filter_works(db):
+    s = make_ship(db)
+    l = make(db)
+    verified(db, s, "status", "sank in 1912")
+    verified(db, l, "wheel_arrangement", "4-6-2")
+    got = loco.get_locomotive(db, VIEW, s)
+    assert got["wheel_svg"] is None and got["lost"] is True and got["category"] == "ocean_liner"
+    assert [x["name"] for x in loco.search_locomotives(db, VIEW, category="ocean_liner")] == ["RMS Test"]
+    assert [x["name"] for x in loco.search_locomotives(db, VIEW, category="locomotive")] == ["Test 1"]
+    assert loco.search_locomotives(db, VIEW, wheel="4-6-2")[0]["category"] == "locomotive"
+    with pytest.raises(BadRequest):
+        loco.search_locomotives(db, VIEW, category="nope")
+
+
+def test_old_database_without_category_column_is_migrated(tmp_path):
+    import sqlite3
+    from roundhouse.db import init_db
+    path = tmp_path / "old.db"
+    c = sqlite3.connect(path)
+    c.executescript("CREATE TABLE locomotives (loco_id INTEGER PRIMARY KEY, name TEXT, railroad TEXT, class_name TEXT, number TEXT, created_by TEXT, created_at TEXT);"
+                    "CREATE TABLE loco_facts (fact_id INTEGER PRIMARY KEY, loco_id INTEGER, fact_type TEXT, value TEXT);"
+                    "INSERT INTO locomotives VALUES (1,'Old','R','C','1','x','x');")
+    c.commit(); c.close()
+    init_db(path)
+    c = sqlite3.connect(path)
+    assert c.execute("SELECT category FROM locomotives").fetchone()[0] == "locomotive"
+    assert "source_note" in {r[1] for r in c.execute("PRAGMA table_info(loco_facts)")}
+
+
+def test_ask_finds_a_ship_by_its_short_name_and_flags_it_lost(cfg, db):
+    lid = make_ship(db, name="RMS Titanic", line="White Star Line", cls="Olympic-class", ident="401")
+    verified(db, lid, "gross_tonnage", "46,329 GRT", source_url="https://example.org/t", as_of="2026-12-06")
+    verified(db, lid, "status", "lost: sank on 15 April 1912", source_url="https://example.org/t", as_of="2026-12-06")
+    res = ask(cfg, db, VIEW, "Where is Titanic?")
+    assert res["status"] == "answered" and res["intent"] == "subject"
+    assert "gross tonnage 46,329 GRT" in res["answer"] and "no intact ship survives" in res["answer"]
+    res = ask(cfg, db, VIEW, "Which ocean liners are lost?")
+    assert [e["name"] for e in res["evidence"]] == ["RMS Titanic"]
+    res = ask(cfg, db, VIEW, "Which locomotives are lost?")
+    assert res["status"] == "no_evidence"                              # a ship is not a locomotive
+
+
+def test_api_category_round_trip(api):
+    r = api.req("post", "/locomotives", role="Viewer", json={"name": "RMS X", "railroad": "Line", "class_name": "C", "number": "5",
+                                                              "category": "ocean_liner"})
+    assert r.status_code == 201
+    lid = r.get_json()["loco_id"]
+    assert api.req("post", f"/locomotives/{lid}/facts", role="Viewer",
+                   json={"fact_type": "wheel_arrangement", "value": "4-6-2", "source_note": "n", "as_of": "2026-12-01"}).status_code == 400
+    assert api.req("post", f"/locomotives/{lid}/facts", role="Viewer",
+                   json={"fact_type": "gross_tonnage", "value": "1000", "source_note": "n", "as_of": "2026-12-01"}).status_code == 201
+
+
+def test_name_matches_rank_before_text_matches(db):
+    a = make_ship(db, name="RMS Olympic", ident="400")
+    b = make_ship(db, name="RMS Titanic", ident="401")
+    verified(db, a, "note", "Titanic Historical Society holds the bell")
+    verified(db, b, "status", "sank in 1912")
+    assert [x["name"] for x in loco.search_locomotives(db, VIEW, q="titanic")] == ["RMS Titanic", "RMS Olympic"]

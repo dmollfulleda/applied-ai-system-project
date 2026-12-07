@@ -208,12 +208,14 @@ def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer
         a = actor()
         lost = request.args.get("lost")
         return jsonify(loco.search_locomotives(conn(), a, request.args.get("q"), request.args.get("wheel"),
-                                               None if lost is None else flag("lost"), flag("include_candidates")))
+                                               None if lost is None else flag("lost"), flag("include_candidates"),
+                                               request.args.get("category")))
 
     @app.post("/locomotives")
     def post_loco():
         a, b = actor(), request.get_json(silent=True) or {}
-        return jsonify(loco.add_locomotive(conn(), a, b.get("name"), b.get("railroad"), b.get("class_name"), b.get("number"))), 201
+        return jsonify(loco.add_locomotive(conn(), a, b.get("name"), b.get("railroad"), b.get("class_name"), b.get("number"),
+                                         b.get("category") or "locomotive")), 201
 
     @app.get("/locomotives/<int:lid>")
     def get_loco(lid):

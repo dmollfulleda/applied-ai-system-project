@@ -129,7 +129,7 @@ The agent is deterministic by default (a template writes the answer), so these t
 
 ## 7. `What is the wheel arrangement of Union Pacific 4014?`
 
-**Outcome:** `answered` · intent `locomotive` · confidence 0.95
+**Outcome:** `answered` · intent `subject` · confidence 0.95
 
 **Answer given to the user:**
 
@@ -140,17 +140,17 @@ The agent is deterministic by default (a template writes the answer), so these t
 | # | Step | Detail |
 |---|---|---|
 | 1 | `validate` | `{"chars":52,"result":"ok"}` |
-| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"locomotive","known_classes":["N4"],"loco_ids":[1],"unknown_class":null,"wheel":null}` |
+| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"subject","known_classes":["N4"],"loco_ids":[1],"unknown_class":null,"wheel":null}` |
 | 3 | `tool:locomotives` | `{"hits":1,"ids":[1],"wheel":null}` |
-| 4 | `retrieve` | `{"evidence":[{"loco_id":1,"source":"locomotive"}]}` |
+| 4 | `retrieve` | `{"evidence":[{"loco_id":1,"source":"subject"}]}` |
 | 5 | `answer` | `{"chars":245,"writer":"TemplateAnswerer"}` |
 | 6 | `self_check` | `{"result":"passed"}` |
 
-**Evidence cited (1):** `None` (locomotive)
+**Evidence cited (1):** `None` (subject)
 
 ## 8. `Which locomotives are lost?`
 
-**Outcome:** `answered` · intent `locomotive` · confidence 0.95
+**Outcome:** `answered` · intent `subject` · confidence 0.95
 
 **Answer given to the user:**
 
@@ -161,28 +161,28 @@ The agent is deterministic by default (a template writes the answer), so these t
 | # | Step | Detail |
 |---|---|---|
 | 1 | `validate` | `{"chars":27,"result":"ok"}` |
-| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"locomotive","known_classes":["N4"],"loco_ids":[],"unknown_class":null,"wheel":null}` |
+| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"subject","known_classes":["N4"],"loco_ids":[],"unknown_class":null,"wheel":null}` |
 | 3 | `tool:locomotives` | `{"hits":1,"ids":[],"wheel":null}` |
-| 4 | `retrieve` | `{"evidence":[{"loco_id":7,"source":"locomotive"}]}` |
+| 4 | `retrieve` | `{"evidence":[{"loco_id":7,"source":"subject"}]}` |
 | 5 | `answer` | `{"chars":423,"writer":"TemplateAnswerer"}` |
 | 6 | `self_check` | `{"result":"passed"}` |
 
-**Evidence cited (1):** `None` (locomotive)
+**Evidence cited (1):** `None` (subject)
 
 ## 9. `Where is Flying Scotsman?`
 
-**Outcome:** `no_evidence` · intent `locomotive` · confidence 0.0
+**Outcome:** `no_evidence` · intent `subject` · confidence 0.0
 
 **Answer given to the user:**
 
-> No verified locomotive facts match. Unreviewed candidates are never used; a curator can verify them in the locomotive list.
+> No verified facts match. Unreviewed candidates are never used; a curator can verify them in the Lost media tab.
 
 **Steps:**
 
 | # | Step | Detail |
 |---|---|---|
 | 1 | `validate` | `{"chars":25,"result":"ok"}` |
-| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"locomotive","known_classes":["N4"],"loco_ids":[8],"unknown_class":null,"wheel":null}` |
+| 2 | `plan` | `{"assembly":null,"classes":[],"drawing_nos":[],"intent":"subject","known_classes":["N4"],"loco_ids":[8],"unknown_class":null,"wheel":null}` |
 | 3 | `tool:locomotives` | `{"hits":0,"ids":[8],"wheel":null}` |
 | 4 | `self_check` | `{"result":"no_evidence"}` |
 

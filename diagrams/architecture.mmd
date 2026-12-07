@@ -28,11 +28,11 @@ flowchart TD
 
     CAT[("C6 Catalogue: VERIFIED fields,<br/>each with an image region")]
 
-    subgraph LOCO["LOCOMOTIVE FACTS  (locomotives)"]
-        LIN["C12 Fact entry: needs a source<br/>(URL or archive item) + as-of date;<br/>Whyte notation validated"]
+    subgraph LOCO["LOST-MEDIA FACTS  (locomotives, ocean liners, other)"]
+        LIN["C12 Fact entry: needs a source<br/>(URL, archive item or note) + as-of date;<br/>fact types depend on category;<br/>Whyte notation validated"]
         LCAND[("Candidate facts<br/>never shown or quoted")]
-        LVER[("VERIFIED facts: location, wheel<br/>arrangement, builder, status;<br/>sensitive facts Curator-only")]
-        LWH["Wheel-arrangement diagram (SVG)<br/>+ lost-media flag + link to drawings by class"]
+        LVER[("VERIFIED facts: location, builder, status,<br/>wheel arrangement or tonnage;<br/>conflicts flagged; sensitive Curator-only")]
+        LWH["Wheel diagram (locomotives) + lost flag<br/>+ link to drawings by class"]
     end
     AUD[("C10 Audit log<br/>append-only")]
 

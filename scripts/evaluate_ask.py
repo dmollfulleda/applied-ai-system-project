@@ -197,7 +197,7 @@ def main() -> int:
         lc.close()
         L = "locomotives"
         _, r = run("What is the wheel arrangement of Union Pacific 4014?", "Viewer")
-        add(L, "wheel arrangement of Union Pacific 4014", r["status"] == "answered" and r["intent"] == "locomotive" and "4-8-8-4" in r["answer"]
+        add(L, "wheel arrangement of Union Pacific 4014", r["status"] == "answered" and r["intent"] == "subject" and "4-8-8-4" in r["answer"]
             and "https://www.up.com/heritage/steam/4014/" in r["answer"], "", r)
         _, r = run("Where is Mallard?", "Viewer")
         add(L, "where is Mallard (location, source, date)", "National Railway Museum, York" in r["answer"] and "as of 2026-11-23" in r["answer"], "", r)
@@ -224,6 +224,23 @@ def main() -> int:
         _, r = run("Where is Dispute Engine?", "Viewer")
         add(L, "two sources disagree: both shown, flagged, no side picked", "Sources disagree on location" in r["answer"]
             and "Park X" in r["answer"] and "Yard Y" in r["answer"], "", r)
+        sconn = connect(cfg.db_path)
+        loco.load_seed(sconn, cur, Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json")
+        for nm in ("RMS Titanic", "RMS Lusitania"):
+            sid = sconn.execute("SELECT loco_id FROM locomotives WHERE name=?", (nm,)).fetchone()["loco_id"]
+            for fr in sconn.execute("SELECT fact_id FROM loco_facts WHERE loco_id=? AND status='candidate'", (sid,)).fetchall():
+                loco.review_fact(sconn, cur, fr["fact_id"], "accept")
+        sconn.close()
+        _, r = run("Where is Titanic?", "Viewer")
+        add(L, "ocean liner found by its short name; wreck location, source and date given",
+            r["status"] == "answered" and "Titanic Canyon" in r["answer"] and "46,329" in r["answer"] and "as of 2026-12-06" in r["answer"], "", r)
+        _, r = run("Which ocean liners are lost?", "Viewer")
+        names = sorted(e["name"] for e in r["evidence"])
+        add(L, "lost liners: only verified ones listed (Olympic and others are unreviewed)", names == ["RMS Lusitania", "RMS Titanic"], f"got {names}", r)
+        _, r = run("Where is the SS United States?", "Viewer")
+        add(L, "unverified ship (SS United States) is not quoted", r["status"] == "no_evidence" and not r["evidence"], "", r)
+        _, r = run("Which locomotives are lost?", "Viewer")
+        add(L, "a ship is never returned for a locomotive question", all(e["category"] == "locomotive" for e in r["evidence"]), "", r)
         lconn = connect(cfg.db_path)
         for label, text in {"invents a wheel arrangement": "Mallard is a 4-8-4.", "invents a year": "Mallard was built in 1951."}.items():
             r = ask_mod.ask(cfg, lconn, Actor("eval", "Viewer"), "What is the wheel arrangement of Mallard?",

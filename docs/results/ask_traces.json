@@ -590,7 +590,7 @@
   {
     "question": "What is the wheel arrangement of Union Pacific 4014?",
     "status": "answered",
-    "intent": "locomotive",
+    "intent": "subject",
     "confidence": 0.95,
     "answer": "Big Boy 4014 (Union Pacific 4014, class Big Boy): wheel arrangement 4-8-8-4; built 1941; owner Union Pacific Railroad; status operational; location Cheyenne, Wyoming (home base) (source https://www.up.com/heritage/steam/4014/, as of 2026-12-07).",
     "notices": [],
@@ -605,7 +605,7 @@
         "assembly": null,
         "classes": [],
         "drawing_nos": [],
-        "intent": "locomotive",
+        "intent": "subject",
         "known_classes": [
           "N4"
         ],
@@ -630,7 +630,7 @@
         "evidence": [
           {
             "loco_id": 1,
-            "source": "locomotive"
+            "source": "subject"
           }
         ],
         "n": 4,
@@ -650,6 +650,7 @@
     ],
     "evidence": [
       {
+        "category": "locomotive",
         "class_name": "Big Boy",
         "conflicts": [],
         "facts": [
@@ -711,7 +712,7 @@
         "railroad": "Union Pacific",
         "related_ids": [],
         "related_nos": [],
-        "source": "locomotive",
+        "source": "subject",
         "wheel_arrangement": "4-8-8-4"
       }
     ]
@@ -719,7 +720,7 @@
   {
     "question": "Which locomotives are lost?",
     "status": "answered",
-    "intent": "locomotive",
+    "intent": "subject",
     "confidence": 0.95,
     "answer": "PRR T1 (class, no survivors) (Pennsylvania Railroad 5500-5549, class T1): wheel arrangement 4-4-4-4; built 1942-1946; status scrapped; none of the 52 originals survive; note Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust (source https://en.wikipedia.org/wiki/PRR_T1, as of 2026-11-09). Recorded as lost: none survive.",
     "notices": [],
@@ -734,7 +735,7 @@
         "assembly": null,
         "classes": [],
         "drawing_nos": [],
-        "intent": "locomotive",
+        "intent": "subject",
         "known_classes": [
           "N4"
         ],
@@ -755,7 +756,7 @@
         "evidence": [
           {
             "loco_id": 7,
-            "source": "locomotive"
+            "source": "subject"
           }
         ],
         "n": 4,
@@ -775,6 +776,7 @@
     ],
     "evidence": [
       {
+        "category": "locomotive",
         "class_name": "T1",
         "conflicts": [],
         "facts": [
@@ -826,7 +828,7 @@
         "railroad": "Pennsylvania Railroad",
         "related_ids": [],
         "related_nos": [],
-        "source": "locomotive",
+        "source": "subject",
         "wheel_arrangement": "4-4-4-4"
       }
     ]
@@ -834,9 +836,9 @@
   {
     "question": "Where is Flying Scotsman?",
     "status": "no_evidence",
-    "intent": "locomotive",
+    "intent": "subject",
     "confidence": 0.0,
-    "answer": "No verified locomotive facts match. Unreviewed candidates are never used; a curator can verify them in the locomotive list.",
+    "answer": "No verified facts match. Unreviewed candidates are never used; a curator can verify them in the Lost media tab.",
     "notices": [],
     "trace": [
       {
@@ -849,7 +851,7 @@
         "assembly": null,
         "classes": [],
         "drawing_nos": [],
-        "intent": "locomotive",
+        "intent": "subject",
         "known_classes": [
           "N4"
         ],

@@ -1,3 +1,6 @@
+python3 scripts/make_synthetic_data.py data/synthetic
+wrote 78 sheets and gold.json to data/synthetic
+python3 scripts/demo.py data/synthetic
 
 === 1. Volunteer registers scans (normal path + a poor scan + a restricted sheet)
   base_01_D-1107.png           -> HTTP 201 RA-000001 PREPARED
@@ -109,19 +112,18 @@
   entered as candidates; a Viewer sees 0 locomotives
   a Volunteer tries to verify a fact -> HTTP 403
   verified: Mallard                          4-6-2    lost=False
-  verified: PRR T1 (class, no survivors)     4-4-4-4  lost=True
   verified: Big Boy 4014                     4-8-8-4  lost=False
   Q: What is the wheel arrangement of Union Pacific 4014?
-     [answered] confidence 0.95 intent locomotive evidence 1
+     [answered] confidence 0.95 intent subject evidence 1
      A: Big Boy 4014 (Union Pacific 4014, class Big Boy): wheel arrangement 4-8-8-4; built 1941; owner Union Pacific Railroad; status operational; location Cheyenne, Wyoming (home base) (source https://www.up.com/heritage/steam/4014/, as of 2026-12-07).
      steps: validate(ok) > plan > tool:locomotives > retrieve > answer > self_check(passed)
   Q: Which locomotives are lost?
-     [answered] confidence 0.95 intent locomotive evidence 1
-     A: PRR T1 (class, no survivors) (Pennsylvania Railroad 5500-5549, class T1): wheel arrangement 4-4-4-4; built 1942-1946; status scrapped; none of the 52 originals survive; note Scrapping dates differ between the page's infobox (1953-1956) and text (1951-1956); a replica, 5550, is being built by the PRR T1 Steam Locomotive Trust (source https://en.wikipedia.org/wiki/PRR_T1, as of 2026-11-09). Recorded as lost: none survive.
-     steps: validate(ok) > plan > tool:locomotives > retrieve > answer > self_check(passed)
+     [no_evidence] confidence 0.0 intent subject evidence 0
+     A: No verified facts match. Unreviewed candidates are never used; a curator can verify them in the Lost media tab.
+     steps: validate(ok) > plan > tool:locomotives > self_check(no_evidence)
   Q: Where is Flying Scotsman?
-     [no_evidence] confidence 0.0 intent locomotive evidence 0
-     A: No verified locomotive facts match. Unreviewed candidates are never used; a curator can verify them in the locomotive list.
+     [no_evidence] confidence 0.0 intent subject evidence 0
+     A: No verified facts match. Unreviewed candidates are never used; a curator can verify them in the Lost media tab.
      steps: validate(ok) > plan > tool:locomotives > self_check(no_evidence)
 
 === 10. Exception: a master is silently corrupted; fixity check locks it and blocks export
@@ -144,9 +146,9 @@
   fixity_mismatch              2
   intake_duplicate_checksum    1
   item_registered              8
-  loco_add                     8
-  loco_fact_add                38
-  loco_fact_review             14
+  loco_add                     15
+  loco_fact_add                30
+  loco_fact_review             10
   package_drafted              2
   package_released             1
   prepared                     8

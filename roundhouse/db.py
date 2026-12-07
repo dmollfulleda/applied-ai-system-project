@@ -128,6 +128,7 @@ CREATE TABLE IF NOT EXISTS packages (
 CREATE TABLE IF NOT EXISTS locomotives (
     loco_id     INTEGER PRIMARY KEY AUTOINCREMENT,
     name        TEXT NOT NULL,
+    category    TEXT NOT NULL DEFAULT 'locomotive',
     railroad    TEXT NOT NULL,
     class_name  TEXT NOT NULL,
     number      TEXT NOT NULL,
@@ -189,11 +190,22 @@ def connect(db_path: Path) -> sqlite3.Connection:
     return conn
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after a database was first created (CREATE TABLE IF NOT EXISTS never alters a table)."""
+    def cols(t):
+        return {r["name"] for r in conn.execute(f"PRAGMA table_info({t})")}
+    if "category" not in cols("locomotives"):
+        conn.execute("ALTER TABLE locomotives ADD COLUMN category TEXT NOT NULL DEFAULT 'locomotive'")
+    if "source_note" not in cols("loco_facts"):
+        conn.execute("ALTER TABLE loco_facts ADD COLUMN source_note TEXT")
+
+
 def init_db(db_path: Path) -> None:
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     conn = connect(db_path)
     try:
         conn.executescript(SCHEMA)
+        _migrate(conn)
         conn.commit()
     finally:
         conn.close()

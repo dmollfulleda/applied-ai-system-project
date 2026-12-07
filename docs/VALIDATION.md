@@ -4,7 +4,7 @@ What was checked, how, what it shows, and what it does not.
 
 ## 1. Automated tests
 
-`make test` runs 161 pytest tests (about 45 s). They cover registration and fixity, quality routing, extraction and the rules, review, the authority boundary, relations, search and packages, export and audit, and one end-to-end run with real OCR (skipped if `tesseract` is missing). CI runs them on every push (`.github/workflows/ci.yml`). The mapping to requirements is in `TRACEABILITY.md`.
+`make test` runs 168 pytest tests (about 45 s). They cover registration and fixity, quality routing, extraction and the rules, review, the authority boundary, relations, search and packages, export and audit, and one end-to-end run with real OCR (skipped if `tesseract` is missing). CI runs them on every push (`.github/workflows/ci.yml`). The mapping to requirements is in `TRACEABILITY.md`.
 
 The scripted demo (`make demo`, transcript in `docs/results/demo_transcript.txt`) walks normal and exception paths: duplicate upload, poor scan, rights-blocked sheet, correction, engineer-only decision, package release, stale package after a late conflict.
 
@@ -43,9 +43,9 @@ Source: `docs/results/gold_eval.md` (regenerate with `make eval`). Data: 78 shee
 
 ## 2b. Ask the Archive (added after Assignment 2)
 
-`make eval-ask` runs 71 predefined questions (lookup, listing, history/gaps, free text, no evidence, unreviewed-hidden, guardrails, malformed input, self-check, locomotives) against the real HTTP API. Result: **71/71** ([`results/ask_eval.md`](results/ask_eval.md)); a natural-language retrieval comparison found 0/33 expected records when the question was typed into the old keyword box and 33/33 through Ask.
+`make eval-ask` runs 75 predefined questions (lookup, listing, history/gaps, free text, no evidence, unreviewed-hidden, guardrails, malformed input, self-check, locomotives) against the real HTTP API. Result: **75/75** ([`results/ask_eval.md`](results/ask_eval.md)); a natural-language retrieval comparison found 0/33 expected records when the question was typed into the old keyword box and 33/33 through Ask.
 
-Limits: synthetic catalogue, scripted (perfect) extraction, questions written by the system's author. The first run scored 54/58 and exposed three defects (gaps question returned nothing; unknown class silently dropped; extra words ignored in listings), which were fixed and covered by regression tests, so 71/71 is not a blind result. A fourth phrasing of the unknown-class defect ("for the ZZ9 class") was found by hand-checking limitations and fixed. Known brittleness is listed in `model_card.md`. The optional text-model answer writer has not been run against a live provider.
+Limits: synthetic catalogue, scripted (perfect) extraction, questions written by the system's author. The first run scored 54/58 and exposed three defects (gaps question returned nothing; unknown class silently dropped; extra words ignored in listings), which were fixed and covered by regression tests, so 75/75 is not a blind result. A fourth phrasing of the unknown-class defect ("for the ZZ9 class") was found by hand-checking limitations and fixed. Known brittleness is listed in `model_card.md`. The optional text-model answer writer has not been run against a live provider.
 
 ## 3. Problems found by running the system (and fixed)
 

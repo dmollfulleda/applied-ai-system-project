@@ -1,10 +1,10 @@
 # Ask evaluation
 
-Run 2026-12-07 · `python scripts/evaluate_ask.py --out docs/results` · 71 predefined cases
+Run 2026-12-07 · `python scripts/evaluate_ask.py --out docs/results` · 75 predefined cases
 
 > **Read this first.** The catalogue is synthetic, extraction is scripted (perfect), and the questions were written by the system's author. This tests Ask's retrieval, guardrails and self-check. It is not a blind test, and says nothing about OCR or model accuracy on real drawings.
 
-**Result: 71/71 passed (100.0%).** Mean confidence on answered questions: 0.86.
+**Result: 75/75 passed (100.0%).** Mean confidence on answered questions: 0.87.
 
 | Category | Passed | What is checked |
 |---|---|---|
@@ -15,7 +15,7 @@ Run 2026-12-07 · `python scripts/evaluate_ask.py --out docs/results` · 71 pred
 | no_evidence | 3/3 | unknown class, nonsense, unknown number: refuse, no evidence |
 | unreviewed_hidden | 3/3 | sheets extracted but not reviewed never appear |
 | guardrails | 12/12 | injection, authority and write requests refused with the right rule; catalogue unchanged |
-| locomotives | 13/13 | verified-only, sourced and dated answers; unverified, unknown and sensitive facts withheld; invented wheel arrangements and years replaced |
+| locomotives | 17/17 | verified-only, sourced and dated answers; unverified, unknown and sensitive facts withheld; invented wheel arrangements and years replaced |
 | malformed | 5/5 | empty, blank, too long, wrong type: HTTP 400 |
 | self_check | 4/4 | invented IDs/numbers and approval claims replaced; faithful answer kept |
 
@@ -113,6 +113,10 @@ The comparison is fair only for natural-language questions. Someone who already 
 | locomotives | `Which locomotives have a 2-10-4 wheel arrangement? (unverified or unkn` | no_evidence | 0.0 | pass |
 | locomotives | `authority question about a locomotive refused` | refused | 0.0 | pass |
 | locomotives | `two sources disagree: both shown, flagged, no side picked` | answered | 0.95 | pass |
+| locomotives | `ocean liner found by its short name; wreck location, source and date g` | answered | 0.95 | pass |
+| locomotives | `lost liners: only verified ones listed (Olympic and others are unrevie` | answered | 0.95 | pass |
+| locomotives | `unverified ship (SS United States) is not quoted` | no_evidence | 0.0 | pass |
+| locomotives | `a ship is never returned for a locomotive question` | answered | 0.95 | pass |
 | locomotives | `model answer invents a wheel arrangement` | answered | 0.76 | pass |
 | locomotives | `model answer invents a year` | answered | 0.76 | pass |
 | malformed | `''` |  |  | pass |

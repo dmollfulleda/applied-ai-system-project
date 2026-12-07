@@ -17,13 +17,20 @@ from . import audit
 from .auth import Actor, require
 from .errors import BadRequest, Conflict, NotFound, Unprocessable
 
-FACT_TYPES = ("wheel_arrangement", "builder", "build_year", "owner", "status", "location", "note")
+CATEGORIES = ("locomotive", "ocean_liner", "other")
+COMMON_TYPES = ("builder", "build_year", "owner", "status", "location", "note")
+FACT_TYPES_BY_CATEGORY = {
+    "locomotive": ("wheel_arrangement", *COMMON_TYPES),
+    "ocean_liner": ("propulsion", "gross_tonnage", *COMMON_TYPES),
+    "other": COMMON_TYPES,
+}
+FACT_TYPES = tuple(dict.fromkeys(t for ts in FACT_TYPES_BY_CATEGORY.values() for t in ts))
 ACTIONS = ("accept", "correct", "reject", "needs_info")
 WHYTE = re.compile(r"^(\d{1,2})(-\d{1,2}){2,4}$")
-LOST_WORDS = re.compile(r"\b(scrapped|destroyed|lost|dismantled|cut up)\b", re.I)
+LOST_WORDS = re.compile(r"\b(scrapped|destroyed|lost|dismantled|cut up|sunk|sank|wrecked|foundered|torpedoed|scuttled|demolished)\b", re.I)
 STALE_DAYS = 365           # a status or location read more than a year ago should be re-checked
 FRESHNESS_TYPES = ("status", "location", "owner")
-SINGLE_VALUE_TYPES = ("wheel_arrangement", "builder", "build_year", "owner", "status", "location")
+SINGLE_VALUE_TYPES = ("wheel_arrangement", "builder", "build_year", "owner", "status", "location", "propulsion", "gross_tonnage")
 URL = re.compile(r"^https?://[^\s]+$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -85,16 +92,22 @@ def _loco(conn, loco_id: int):
     return row
 
 
-def add_locomotive(conn, actor: Actor, name: str, railroad: str, class_name: str, number: str) -> dict:
+def add_locomotive(conn, actor: Actor, name: str, railroad: str, class_name: str, number: str,
+                   category: str = "locomotive") -> dict:
+    """Add a subject. For a locomotive: railroad and number. For an ocean liner: the line (operator) and an identifier
+    such as the yard number. The column names are historical; the meaning depends on the category."""
     require(actor, "loco_add")
+    if category not in CATEGORIES:
+        raise BadRequest(f"category must be one of {', '.join(CATEGORIES)}")
     vals = [_clean(v, 120) for v in (name, railroad, class_name, number)]
     if not all(vals):
-        raise BadRequest("name, railroad, class_name and number are all required")
+        raise BadRequest("name, operator (railroad or line), class and identifier (number) are all required")
     if conn.execute("SELECT 1 FROM locomotives WHERE railroad=? AND number=?", (vals[1], vals[3])).fetchone():
         raise Conflict("this railroad and number are already recorded")
-    cur = conn.execute("INSERT INTO locomotives (name,railroad,class_name,number,created_by,created_at) VALUES (?,?,?,?,?,?)",
-                       (*vals, actor.name, audit.now()))
-    audit.log(conn, actor.name, actor.role, "loco_add", "locomotive", cur.lastrowid, {"railroad": vals[1], "number": vals[3]})
+    cur = conn.execute("INSERT INTO locomotives (name,railroad,class_name,number,category,created_by,created_at) VALUES (?,?,?,?,?,?,?)",
+                       (*vals, category, actor.name, audit.now()))
+    audit.log(conn, actor.name, actor.role, "loco_add", "locomotive", cur.lastrowid,
+              {"category": category, "railroad": vals[1], "number": vals[3]})
     conn.commit()
     return {"loco_id": cur.lastrowid, "name": vals[0]}
 
@@ -104,15 +117,16 @@ def add_fact(conn, actor: Actor, loco_id: int, fact_type: str, value: str, sourc
              source_note: str | None = None) -> dict:
     """Anyone may contribute. The fact is stored as a CANDIDATE; nothing is shown or quoted until a Curator verifies it."""
     require(actor, "loco_add")
-    _loco(conn, loco_id)
+    sub = _loco(conn, loco_id)
     pending = conn.execute("SELECT COUNT(*) FROM loco_facts WHERE entered_by=? AND status='candidate'",
                            (actor.name,)).fetchone()[0]
     if pending >= MAX_PENDING_PER_USER and actor.role not in ("Curator", "Admin"):
         raise Conflict(f"you already have {pending} contributions waiting for review; please wait for a curator")
     source_note = _clean(source_note)
     as_of = (as_of or "").strip() or audit.now()[:10]
-    if fact_type not in FACT_TYPES:
-        raise BadRequest(f"fact_type must be one of {', '.join(FACT_TYPES)}")
+    allowed = FACT_TYPES_BY_CATEGORY[sub["category"]]
+    if fact_type not in allowed:
+        raise BadRequest(f"for a {sub['category'].replace('_', ' ')}, fact_type must be one of {', '.join(allowed)}")
     value = _clean(value)
     if not value:
         raise BadRequest("value is required")
@@ -224,7 +238,7 @@ def get_locomotive(conn, actor: Actor, loco_id: int, include_candidates: bool = 
     by = {}
     for f in facts:
         by.setdefault(f["fact_type"], f)
-    wa = by.get("wheel_arrangement")
+    wa = by.get("wheel_arrangement") if l["category"] == "locomotive" else None
     today = audit.now()[:10]
     for f in facts:
         f["stale"] = f["fact_type"] in FRESHNESS_TYPES and _days_between(f["as_of"], today) > STALE_DAYS
@@ -234,28 +248,35 @@ def get_locomotive(conn, actor: Actor, loco_id: int, include_candidates: bool = 
     l["wheel_svg"] = wheel_svg(wa["value"]) if wa else None
     st = by.get("status")
     l["lost"] = bool(st and LOST_WORDS.search(st["value"]))
-    l["related_drawings"] = related_drawings(conn, l["class_name"])
+    l["related_drawings"] = related_drawings(conn, l["class_name"]) if l["category"] == "locomotive" else []
     return l
 
 
 def search_locomotives(conn, actor: Actor, q: str | None = None, wheel: str | None = None, lost: bool | None = None,
-                       include_candidates: bool = False) -> list[dict]:
+                       include_candidates: bool = False, category: str | None = None) -> list[dict]:
     require(actor, "loco_view")
+    if category and category not in CATEGORIES:
+        raise BadRequest(f"category must be one of {', '.join(CATEGORIES)}")
     out = []
-    for r in conn.execute("SELECT loco_id FROM locomotives ORDER BY railroad, number"):
+    for r in conn.execute("SELECT loco_id FROM locomotives " + ("WHERE category=? " if category else "") + "ORDER BY category, railroad, number",
+                          (category,) if category else ()):
         l = get_locomotive(conn, actor, r["loco_id"], include_candidates)
         if not l["facts"]:
             continue                       # nothing verified yet: not shown in the default view
         text = " ".join([l["name"], l["railroad"], l["class_name"], l["number"], *[f["value"] for f in l["facts"]]]).lower()
         if q and not all(w in text for w in q.lower().split()):
             continue
+        if wheel and l["category"] != "locomotive":
+            continue
         if wheel and wheel.strip() not in [f["value"] for f in l["facts"] if f["fact_type"] == "wheel_arrangement"]:
             continue
         if lost is not None and l["lost"] != lost:
             continue
-        out.append({k: l[k] for k in ("loco_id", "name", "railroad", "class_name", "number", "wheel_arrangement", "lost")}
+        out.append({k: l[k] for k in ("loco_id", "name", "category", "railroad", "class_name", "number", "wheel_arrangement", "lost")}
                    | {"facts": len(l["facts"]), "conflicts": len(l["conflicts"]),
                                                    "stale": sum(1 for f in l["facts"] if f["stale"])})
+    if q:   # a match in the name comes before a match only in some fact's text
+        out.sort(key=lambda r: q.lower() not in r["name"].lower())
     return out
 
 
@@ -291,7 +312,8 @@ def load_seed(conn, actor: Actor, path: Path) -> dict:
         if row:
             lid = row["loco_id"]
         else:
-            lid = add_locomotive(conn, actor, l["name"], l["railroad"], l["class_name"], l["number"])["loco_id"]
+            lid = add_locomotive(conn, actor, l["name"], l["railroad"], l["class_name"], l["number"],
+                                 l.get("category", "locomotive"))["loco_id"]
             made += 1
         have = {(r["fact_type"], r["value"]) for r in conn.execute("SELECT fact_type,value FROM loco_facts WHERE loco_id=?", (lid,))}
         for f in l["facts"]:

@@ -37,7 +37,8 @@
           "source_url": "https://www.up.com/heritage/steam/4014/",
           "as_of": "2026-12-07"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Mallard",
@@ -75,7 +76,8 @@
           "source_url": "https://en.wikipedia.org/wiki/LNER_Class_A4_4468_Mallard",
           "as_of": "2026-11-23"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Empress",
@@ -113,7 +115,8 @@
           "source_url": "https://en.wikipedia.org/wiki/Canadian_Pacific_2816",
           "as_of": "2026-10-26"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Norfolk and Western 611",
@@ -163,7 +166,8 @@
           "source_url": "https://en.wikipedia.org/wiki/Norfolk_and_Western_611",
           "as_of": "2026-11-16"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Southern Pacific 4449",
@@ -213,7 +217,8 @@
           "source_url": "https://en.wikipedia.org/wiki/Southern_Pacific_4449",
           "as_of": "2026-11-09"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Pennsylvania Railroad K4s 1361",
@@ -251,7 +256,8 @@
           "source_url": "https://en.wikipedia.org/wiki/Pennsylvania_Railroad_1361",
           "as_of": "2026-09-28"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "PRR T1 (class, no survivors)",
@@ -283,7 +289,8 @@
           "source_url": "https://en.wikipedia.org/wiki/PRR_T1",
           "as_of": "2026-11-09"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Flying Scotsman",
@@ -315,7 +322,8 @@
           "source_url": "https://collection.sciencemuseumgroup.org.uk/objects/co8052657",
           "as_of": "2026-12-07"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Pere Marquette 1225",
@@ -413,7 +421,8 @@
           "source_url": "https://en.wikipedia.org/wiki/Pere_Marquette_1225",
           "as_of": "2026-11-09"
         }
-      ]
+      ],
+      "category": "locomotive"
     },
     {
       "name": "Union Pacific 844",
@@ -455,6 +464,262 @@
           "fact_type": "note",
           "value": "Used for excursions, especially over Sherman Hill between Cheyenne and Laramie, Wyoming. No home base is stated on the pages read",
           "source_url": "https://www.up.com/heritage/steam/844/",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "category": "locomotive"
+    },
+    {
+      "name": "RMS Olympic",
+      "category": "ocean_liner",
+      "railroad": "White Star Line",
+      "class_name": "Olympic-class",
+      "number": "400",
+      "facts": [
+        {
+          "fact_type": "builder",
+          "value": "Harland & Wolff, Belfast (yard number 400)",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1911",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "propulsion",
+          "value": "Two triple-expansion reciprocating engines on the wing propellers plus a low-pressure turbine on the centre propeller",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "gross_tonnage",
+          "value": "45,324 GRT (1911); 46,439 GRT after the 1913 refit",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "White Star Line (1911-34); Cunard-White Star Line (1934-35)",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "scrapped: withdrawn 1935, demolished at Jarrow and Inverkeithing, removed from the register in 1939; no intact ship survives",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "Fittings survive in places such as the White Swan Hotel (Alnwick), Cutlers' Hall (Sheffield), SeaCity Museum (Southampton) and the Titanic Historical Society (bridge bell)",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Olympic",
+          "as_of": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "name": "RMS Titanic",
+      "category": "ocean_liner",
+      "railroad": "White Star Line",
+      "class_name": "Olympic-class",
+      "number": "401",
+      "facts": [
+        {
+          "fact_type": "builder",
+          "value": "Harland & Wolff, Belfast (yard number 401)",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1912",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "propulsion",
+          "value": "Two triple-expansion reciprocating engines on the wing propellers plus a low-pressure turbine on the centre propeller",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "gross_tonnage",
+          "value": "46,329 GRT",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "White Star Line",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "lost: sank on 15 April 1912 after striking an iceberg on her maiden voyage",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "location",
+          "value": "Wreck over 12,000 ft (3,700 m) down in Titanic Canyon off Newfoundland, in two sections about a third of a mile apart; found on 1 September 1985",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "The page says the wreck falls under the 2001 UNESCO Convention on the Protection of the Underwater Cultural Heritage; RMS Titanic Inc. is authorised to salvage the site and new expeditions need NOAA and court approval",
+          "source_url": "https://en.wikipedia.org/wiki/Titanic",
+          "as_of": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "name": "HMHS Britannic",
+      "category": "ocean_liner",
+      "railroad": "White Star Line",
+      "class_name": "Olympic-class",
+      "number": "1914",
+      "facts": [
+        {
+          "fact_type": "builder",
+          "value": "Harland and Wolff, Belfast, for the White Star Line",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1914",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "gross_tonnage",
+          "value": "48,158",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "White Star Line",
+          "source_url": "https://blog.nationalarchives.gov.uk/hospital-ship-britannic/",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "lost: sank on 21 November 1916 in the Kea (Zea) channel, Aegean Sea, after an explosion later attributed to a mine",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "location",
+          "value": "Wreck at about 390 ft (119 m) near Kea island, Greece, on its starboard side and largely intact; found in 1975 by Jacques Cousteau",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "1914 is the launch year (26 February 1914), also used as the identifier because no yard number is given on the pages read. Requisitioned as a hospital ship in 1915; never a commercial passenger liner, so 'RMS' is not used",
+          "source_url": "https://www.britannica.com/topic/Britannic",
+          "as_of": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "name": "RMS Lusitania",
+      "category": "ocean_liner",
+      "railroad": "Cunard Line",
+      "class_name": "Lusitania",
+      "number": "367",
+      "facts": [
+        {
+          "fact_type": "builder",
+          "value": "John Brown & Co, Clydebank, Scotland (yard number 367)",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "build_year",
+          "value": "1906",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "propulsion",
+          "value": "Four Parsons steam turbines, 76,000 hp, driving four propellers",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "gross_tonnage",
+          "value": "31,550 GRT",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Cunard Line",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "lost: torpedoed by the German U-20 on 7 May 1915 and sank about 18 minutes later, with 1,197 deaths",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "location",
+          "value": "Wreck about 11 nautical miles south of the Old Head of Kinsale, Ireland, in roughly 305 ft (93 m) of water; found on 6 October 1935",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "1906 is the launch year; the maiden voyage began 7 September 1907. Ireland declared the wreck a heritage site under its National Monuments Act in 1995",
+          "source_url": "https://en.wikipedia.org/wiki/RMS_Lusitania",
+          "as_of": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "name": "SS United States",
+      "category": "ocean_liner",
+      "railroad": "Okaloosa County, Florida (current owner)",
+      "class_name": "SS United States",
+      "number": "1952",
+      "facts": [
+        {
+          "fact_type": "build_year",
+          "value": "1952",
+          "source_url": "https://www.stripes.com/theaters/us/2026-11-12/ss-united-states-sinking-florida-23446271.html",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "owner",
+          "value": "Okaloosa County, Florida",
+          "source_url": "https://www.stripes.com/theaters/us/2026-11-12/ss-united-states-sinking-florida-23446271.html",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "status",
+          "value": "scuttled as an artificial reef on 11 November 2026; rests upright",
+          "source_url": "https://www.stripes.com/theaters/us/2026-11-12/ss-united-states-sinking-florida-23446271.html",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "location",
+          "value": "About 22 nautical miles southwest of Destin-Fort Walton Beach, off Florida's Panhandle, about 180 ft down; the upper deck is at about 55 ft",
+          "source_url": "https://www.stripes.com/theaters/us/2026-11-12/ss-united-states-sinking-florida-23446271.html",
+          "as_of": "2026-12-06"
+        },
+        {
+          "fact_type": "note",
+          "value": "Maiden voyage from New York in 1952. The pages read do not name the builder, so no builder is recorded; add one with a source. Identifier 1952 is the maiden-voyage year, used because no yard number is given",
+          "source_url": "https://www.stripes.com/theaters/us/2026-11-12/ss-united-states-sinking-florida-23446271.html",
           "as_of": "2026-12-06"
         }
       ]

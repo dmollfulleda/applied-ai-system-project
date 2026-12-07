@@ -1,6 +1,6 @@
 {
-  "passed": 71,
-  "total": 71,
+  "passed": 75,
+  "total": 75,
   "by_category": {
     "lookup": [
       14,
@@ -31,8 +31,8 @@
       12
     ],
     "locomotives": [
-      13,
-      13
+      17,
+      17
     ],
     "malformed": [
       5,
@@ -43,7 +43,7 @@
       4
     ]
   },
-  "mean_confidence": 0.8647727272727272,
+  "mean_confidence": 0.8702127659574468,
   "keyword_box_recall": 0.0,
   "ask_recall": 1.0,
   "cases": [
@@ -522,6 +522,38 @@
     {
       "category": "locomotives",
       "question": "two sources disagree: both shown, flagged, no side picked",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "ocean liner found by its short name; wreck location, source and date given",
+      "ok": true,
+      "detail": "",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "lost liners: only verified ones listed (Olympic and others are unreviewed)",
+      "ok": true,
+      "detail": "got ['RMS Lusitania', 'RMS Titanic']",
+      "status": "answered",
+      "confidence": 0.95
+    },
+    {
+      "category": "locomotives",
+      "question": "unverified ship (SS United States) is not quoted",
+      "ok": true,
+      "detail": "",
+      "status": "no_evidence",
+      "confidence": 0.0
+    },
+    {
+      "category": "locomotives",
+      "question": "a ship is never returned for a locomotive question",
       "ok": true,
       "detail": "",
       "status": "answered",

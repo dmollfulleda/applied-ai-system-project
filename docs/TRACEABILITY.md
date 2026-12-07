@@ -2,7 +2,7 @@
 
 Requirement IDs and expected evidence come from Assignment 2. **Status** has three values:
 
-- **Implemented and tested**: code exists and an automated test passes (`make test`, 161 tests).
+- **Implemented and tested**: code exists and an automated test passes (`make test`, 168 tests).
 - **Measured on synthetic data**: also measured by `make eval`; the number is not evidence about real drawings.
 - **Not done / needs a person**: not built, or needs a study that only the author can run.
 
@@ -40,17 +40,17 @@ New requirement **FR-14** (not in Assignment 2): *answer plain-language question
 
 | Req | Behaviour | Code | Tests | Status |
 |---|---|---|---|---|
-| FR-14 | Plan, retrieve, answer, self-check; verified-only evidence; refusal on no evidence, injection, write and approval requests; trace and audit | `ask.py`, `POST /ask`, `cli ask`, workbench Ask tab | `tests/test_ask.py` (32 tests) | Implemented and tested; 71/71 on `scripts/evaluate_ask.py` (synthetic data, author-written questions, not a blind test) |
+| FR-14 | Plan, retrieve, answer, self-check; verified-only evidence; refusal on no evidence, injection, write and approval requests; trace and audit | `ask.py`, `POST /ask`, `cli ask`, workbench Ask tab | `tests/test_ask.py` (32 tests) | Implemented and tested; 75/75 on `scripts/evaluate_ask.py` (synthetic data, author-written questions, not a blind test) |
 
 It reuses NFR-02 (every cited record keeps its region), NFR-03 (no unreviewed data), NFR-04 (no approval claim; no write path) and NFR-07 (locked records are not quoted).
 
 ## Added after Assignment 2: locomotive facts (data bank for lost media)
 
-New requirement **FR-15** (not in Assignment 2): *store sourced, dated facts about steam locomotives (location, wheel arrangement, builder, year, owner, status); show the wheel arrangement; flag classes with no survivors; keep every fact a candidate until a curator verifies it; hide sensitive locations from other roles; keep conflicting values visible and flagged, mark old status and location facts for re-checking; let any user contribute facts (with a source link or a note on how they know) that wait for curator review.*
+New requirement **FR-15** (not in Assignment 2): *store sourced, dated facts about lost and at-risk subjects in three categories (steam locomotive, ocean liner, other media) with category-specific fact types (location, builder, year, owner, status; wheel arrangement for locomotives; propulsion and gross tonnage for liners); show the wheel arrangement; flag classes with no survivors; keep every fact a candidate until a curator verifies it; hide sensitive locations from other roles; keep conflicting values visible and flagged, mark old status and location facts for re-checking; let any user contribute facts (with a source link or a note on how they know) that wait for curator review.*
 
 | Req | Behaviour | Code | Tests | Status |
 |---|---|---|---|---|
-| FR-15 | Source and as-of date required; Whyte validated; candidate vs verified; correction supersedes; sensitive facts Curator/Engineer/Admin only; lost flag; related drawings by class; Ask answers from verified facts only | `locomotives.py`, `/locomotives*`, `/loco-facts/*`, Locomotives tab, `cli loco-seed`, `ask._ask_locomotive` | `tests/test_locomotives.py` (47 tests) | Implemented and tested; 13/13 locomotive cases in `evaluate_ask.py` (author-written, not blind). **Facts were read from public web pages by the assistant and are unreviewed candidates until a curator checks them against the sources.** |
+| FR-15 | Source and as-of date required; Whyte validated; candidate vs verified; correction supersedes; sensitive facts Curator/Engineer/Admin only; lost flag; related drawings by class; Ask answers from verified facts only | `locomotives.py`, `/locomotives*`, `/loco-facts/*`, Locomotives tab, `cli loco-seed`, `ask._ask_locomotive` | `tests/test_locomotives.py` (58 tests) | Implemented and tested; 17/17 locomotive and ship cases in `evaluate_ask.py` (author-written, not blind). **Facts were read from public web pages by the assistant and are unreviewed candidates until a curator checks them against the sources.** |
 
 Reuses K3 (curator verification), K4 (verified-only), K5 (no approval claims) and NFR-04. Contributions: any role may add a locomotive or fact; limits are 300 characters and 30 waiting items per person; `GET /loco-facts/queue` is for Curator, Engineer and Admin. Not done: identity beyond the header stand-in (so a contributor name can be faked), spam or abuse detection beyond the per-person limit, a real source check by a person, automatic re-checking of stale as-of dates, images of locomotives.
 
