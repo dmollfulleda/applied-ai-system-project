@@ -160,7 +160,7 @@ def test_duplicate_railroad_and_number_is_a_conflict(db):
 def test_seed_loads_as_unreviewed_candidates_and_is_idempotent(db):
     seed = Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json"
     first = loco.load_seed(db, CUR, seed)
-    assert first["locomotives"] == 10 and first["facts"] > 40
+    assert first["locomotives"] == 10 and first["facts"] > 50
     assert loco.search_locomotives(db, CUR) == []                    # nothing verified yet
     assert loco.load_seed(db, CUR, seed) == {"locomotives": 0, "facts": 0}
     data = json.loads(seed.read_text())
@@ -353,4 +353,4 @@ def test_cli_seed_is_candidate_only_unless_demo_flag_is_given(tmp_path, capsys):
     main(["--data", str(tmp_path / "a"), "loco-seed", "--file", seed])
     assert '"accepted_for_demo"' not in capsys.readouterr().out
     main(["--data", str(tmp_path / "b"), "loco-seed", "--file", seed, "--accept-for-demo"])
-    assert '"accepted_for_demo": 54' in capsys.readouterr().out
+    assert '"accepted_for_demo": 63' in capsys.readouterr().out
