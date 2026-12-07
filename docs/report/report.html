@@ -136,14 +136,18 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 </figure>
 
 <h3>4.1 Alternatives considered</h3>
+<p>The problem is that knowledge about lost and at-risk locomotive media (drawings, and facts such as where an engine is) is scattered, goes stale, and sources disagree. Each alternative below solves part of that. The table says what it gets right and what made it fall short for this problem.</p>
 <table>
-<tr><th style="width:34%">Alternative</th><th>Why it was not chosen</th></tr>
-<tr><td>Scan-to-folder plus spreadsheet</td><td>Cheap, but gives no revision lineage, no component index, no fixity, and stays manual</td></tr>
-<tr><td>Chatbot over a folder of PDFs</td><td>Answers sound authoritative with no reviewed source; no candidate/verified separation or gap detection</td></tr>
-<tr><td>Knowledge Intelligence pipeline only</td><td>Good governance, but no region-level links back to the source image</td></tr>
-<tr><td><b>Document Intelligence + governed catalogue (chosen)</b></td><td>Keeps every field tied to an image region, separates candidate from verified, adds preservation and authority controls</td></tr>
+<tr><th style="width:24%">Alternative</th><th style="width:30%">What it gets right</th><th>Why it was not chosen</th></tr>
+<tr><td>Scan-to-folder plus spreadsheet</td><td>Cheap and familiar to volunteers</td><td>No revision lineage, no fixity, no source or date per fact; stays manual</td></tr>
+<tr><td>Open wiki (Wikipedia-style page per locomotive)</td><td>Anyone can contribute; wide coverage</td><td>Edits go live immediately, so an unchecked change is read as fact. Sources are per page, not per fact, and there is no "as of" date on a location. My own research met conflicting scrapping dates on one page and a stale location on another</td></tr>
+<tr><td>General chatbot answering from its training data</td><td>Fluent, easy to ask</td><td>Can state a wheel arrangement or location with no source. Nothing to check it against, and nothing in it is reviewed</td></tr>
+<tr><td>Chatbot over a folder of PDFs</td><td>Answers from the user's own documents</td><td>Sounds authoritative with no reviewed source; no candidate/verified split or gap detection</td></tr>
+<tr><td>Extract everything with a vision model and trust it</td><td>Fast, scales to many sheets</td><td>Errors are silent, and the drawings are old and degraded. Needs a person to verify each value anyway</td></tr>
+<tr><td>Knowledge Intelligence pipeline only</td><td>Good governance of text knowledge</td><td>No region-level link back to the source image of a drawing</td></tr>
+<tr><td><b>Document Intelligence + governed catalogue + sourced locomotive facts (chosen)</b></td><td colspan="2">Everything is a candidate until a person verifies it. Every fact keeps its source and as-of date, every drawing value keeps its image region, anyone can contribute but nothing contributed is shown or quoted until a curator accepts it, and the Ask agent answers only from verified records and refuses otherwise.</td></tr>
 </table>
-<p><b>What is distinctive.</b> Generic document AI stops at extracted text. This design keeps three statuses apart for every value (review status, item state, engineering status) so "verified as transcribed" can never be read as "approved for use", and it uses the cross-references printed on sheets to build a wanted list of items referenced but not held. That tells volunteers what to request from an archive next.</p>
+<p><b>What is distinctive.</b> The AI is not the point. The point is that trust is earned per fact. Open contribution (as in a wiki) is combined with curator verification (as in an archive), so the bank can grow from what many people know without publishing guesses. It keeps three statuses apart for every drawing value (review status, item state, engineering status) so "verified as transcribed" can never be read as "approved for use". It uses the cross-references printed on sheets to build a wanted list of items referenced but not held, which tells volunteers what to look for next. For locomotives, every fact has a date, because where an engine is changes, and a class with no survivors is shown as lost rather than dropped. The cost of this design is speed: a curator is a bottleneck, and the prototype has a per-person limit on waiting contributions to keep that queue manageable.</p>
 
 <h3>4.2 Components and controls as built</h3>
 <table>

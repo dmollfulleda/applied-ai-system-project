@@ -153,6 +153,19 @@ retrieval of expected records on 17 natural questions (33 expected hits):
 | A model-written answer saying "...is approved for use" | Self-check finds an approval claim | Replaced; confidence reduced |
 | A sheet whose master file is corrupted after verification | Fixity check locks it | Ask no longer quotes it (shown in the demo transcript, step 10) |
 
+## Alternatives considered
+
+| Alternative | Why it was not chosen |
+|---|---|
+| Spreadsheet or shared folder | No source or date per fact, no fixity, no lineage; stays manual |
+| Open wiki | Edits go live unchecked; sources are per page, not per fact; no as-of date on a location |
+| General chatbot from training data | Can state a wheel arrangement or location with no source to check |
+| Chatbot over PDFs | Sounds authoritative with no reviewed source; no candidate/verified split |
+| Extract with a vision model and trust it | Silent errors on degraded drawings; a person must verify anyway |
+| **This design** | Anyone can contribute, nothing is shown or quoted until a curator verifies it, every fact keeps its source and date, and Ask refuses rather than guesses. The cost is a curator bottleneck |
+
+The full discussion is in the report, section 4.1.
+
 ## Design decisions and trade-offs
 
 - **A deterministic answer writer by default.** The default answer is a template filled from the evidence, not a language model. That makes every answer reproducible and checkable, and it runs offline; the cost is stilted prose. An optional text model (`TextLLM`, `LLMAnswerer`) is wired behind the same self-check, but it has never been run against a live provider, so no claim is made about it.
