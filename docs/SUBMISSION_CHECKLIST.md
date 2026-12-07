@@ -59,7 +59,7 @@ Say: the design is implemented, controls are tested, and behaviour on synthetic 
 | Rubric item | Where |
 |---|---|
 | Base project and original scope | `README.md`, section "Base project and what this extends" |
-| Lost-media data bank (locomotive facts, wheel diagram) | `roundhouse/locomotives.py`, `data/locomotives_seed.json`, Locomotives tab, `tests/test_locomotives.py`; README "Two layers" |
+| Lost-media data bank (locomotive facts, wheel diagram) | `roundhouse/locomotives.py`, `data/locomotives_seed.json`, Locomotives tab, `tests/test_locomotives.py`; README "Two layers"; contribution form and curator queue in the Locomotives tab (`assets/contribute_ui.png`) |
 | Substantial AI feature, integrated, functional | `roundhouse/ask.py`; `POST /ask`, workbench Ask tab, `python -m roundhouse ask`; `tests/test_ask.py` |
 | Architecture diagram as Mermaid source | `diagrams/architecture.mmd` (PNG in `assets/`) |
 | End-to-end demonstration, 2-3 inputs, README sample outputs | `make demo-keep` then `make ask Q="..."`; README "Sample interactions"; `docs/results/demo_transcript.txt` |

@@ -230,7 +230,12 @@ def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer
     def post_loco_fact(lid):
         a, b = actor(), request.get_json(silent=True) or {}
         return jsonify(loco.add_fact(conn(), a, lid, b.get("fact_type"), b.get("value"), b.get("source_url"),
-                                     b.get("source_archive_id"), b.get("as_of", ""), bool(b.get("sensitive")))), 201
+                                     b.get("source_archive_id"), b.get("as_of", ""), bool(b.get("sensitive")),
+                                     b.get("source_note"))), 201
+
+    @app.get("/loco-facts/queue")
+    def get_loco_queue():
+        return jsonify(loco.contribution_queue(conn(), actor()))
 
     @app.post("/loco-facts/<int:fid>/review")
     def post_loco_review(fid):

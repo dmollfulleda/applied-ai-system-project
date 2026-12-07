@@ -54,9 +54,21 @@ def wheel_svg(value: str) -> str:
             f'<text x="{pad}" y="12" font-family="sans-serif" font-size="11">{label} (Whyte)</text></svg>')
 
 
-def _check_source(source_url, source_archive_id, as_of):
-    if not ((source_url or "").strip() or (source_archive_id or "").strip()):
-        raise Unprocessable("a fact needs a source: a web address or an archive ID")
+MAX_PENDING_PER_USER = 30      # unreviewed contributions one person may have waiting (limits flooding)
+MAX_TEXT = 300
+CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def _clean(text, limit=MAX_TEXT) -> str:
+    t = CTRL.sub(" ", text or "").strip()
+    if len(t) > limit:
+        raise BadRequest(f"text is longer than {limit} characters")
+    return t
+
+
+def _check_source(source_url, source_archive_id, as_of, source_note=None):
+    if not ((source_url or "").strip() or (source_archive_id or "").strip() or (source_note or "").strip()):
+        raise Unprocessable("a fact needs a source: a web address, an archive ID, or a note saying how you know it")
     if source_url and not URL.match(source_url.strip()):
         raise Unprocessable("source_url must be an http(s) address")
     if not DATE.match(as_of or ""):
@@ -72,7 +84,7 @@ def _loco(conn, loco_id: int):
 
 def add_locomotive(conn, actor: Actor, name: str, railroad: str, class_name: str, number: str) -> dict:
     require(actor, "loco_add")
-    vals = [(v or "").strip() for v in (name, railroad, class_name, number)]
+    vals = [_clean(v, 120) for v in (name, railroad, class_name, number)]
     if not all(vals):
         raise BadRequest("name, railroad, class_name and number are all required")
     if conn.execute("SELECT 1 FROM locomotives WHERE railroad=? AND number=?", (vals[1], vals[3])).fetchone():
@@ -85,15 +97,23 @@ def add_locomotive(conn, actor: Actor, name: str, railroad: str, class_name: str
 
 
 def add_fact(conn, actor: Actor, loco_id: int, fact_type: str, value: str, source_url: str | None = None,
-             source_archive_id: str | None = None, as_of: str = "", sensitive: bool = False) -> dict:
+             source_archive_id: str | None = None, as_of: str = "", sensitive: bool = False,
+             source_note: str | None = None) -> dict:
+    """Anyone may contribute. The fact is stored as a CANDIDATE; nothing is shown or quoted until a Curator verifies it."""
     require(actor, "loco_add")
     _loco(conn, loco_id)
+    pending = conn.execute("SELECT COUNT(*) FROM loco_facts WHERE entered_by=? AND status='candidate'",
+                           (actor.name,)).fetchone()[0]
+    if pending >= MAX_PENDING_PER_USER and actor.role not in ("Curator", "Admin"):
+        raise Conflict(f"you already have {pending} contributions waiting for review; please wait for a curator")
+    source_note = _clean(source_note)
+    as_of = (as_of or "").strip() or audit.now()[:10]
     if fact_type not in FACT_TYPES:
         raise BadRequest(f"fact_type must be one of {', '.join(FACT_TYPES)}")
-    value = (value or "").strip()
+    value = _clean(value)
     if not value:
         raise BadRequest("value is required")
-    _check_source(source_url, source_archive_id, as_of)
+    _check_source(source_url, source_archive_id, as_of, source_note)
     if source_archive_id and not conn.execute("SELECT 1 FROM items WHERE archive_id=?", (source_archive_id,)).fetchone():
         raise Unprocessable(f"archive item {source_archive_id} does not exist")
     if fact_type == "wheel_arrangement":
@@ -101,10 +121,10 @@ def add_fact(conn, actor: Actor, loco_id: int, fact_type: str, value: str, sourc
     if fact_type == "build_year" and not re.match(r"^\d{4}(-\d{4})?$", value):
         raise Unprocessable("build_year must be a year such as 1941 or a range such as 1942-1946")
     cur = conn.execute(
-        "INSERT INTO loco_facts (loco_id,fact_type,value,source_url,source_archive_id,as_of,status,sensitive,entered_by,entered_at)"
-        " VALUES (?,?,?,?,?,?, 'candidate',?,?,?)",
+        "INSERT INTO loco_facts (loco_id,fact_type,value,source_url,source_archive_id,source_note,as_of,status,sensitive,entered_by,entered_at)"
+        " VALUES (?,?,?,?,?,?,?, 'candidate',?,?,?)",
         (loco_id, fact_type, value, (source_url or "").strip() or None, (source_archive_id or "").strip() or None,
-         as_of, 1 if sensitive else 0, actor.name, audit.now()))
+         source_note or None, as_of, 1 if sensitive else 0, actor.name, audit.now()))
     audit.log(conn, actor.name, actor.role, "loco_fact_add", "loco_fact", cur.lastrowid,
               {"loco_id": loco_id, "type": fact_type, "sensitive": bool(sensitive)})
     conn.commit()
@@ -141,11 +161,11 @@ def review_fact(conn, actor: Actor, fact_id: int, action: str, new_value: str | 
         if f["fact_type"] == "wheel_arrangement":
             parse_whyte(new_value)
         new_asof = as_of or f["as_of"]
-        _check_source(f["source_url"], f["source_archive_id"], new_asof)
+        _check_source(f["source_url"], f["source_archive_id"], new_asof, f["source_note"])
         cur = conn.execute(
-            "INSERT INTO loco_facts (loco_id,fact_type,value,source_url,source_archive_id,as_of,status,sensitive,entered_by,entered_at,reviewed_by,reviewed_at,reason)"
-            " VALUES (?,?,?,?,?,?, 'corrected',?,?,?,?,?,?)",
-            (f["loco_id"], f["fact_type"], new_value.strip(), f["source_url"], f["source_archive_id"], new_asof,
+            "INSERT INTO loco_facts (loco_id,fact_type,value,source_url,source_archive_id,source_note,as_of,status,sensitive,entered_by,entered_at,reviewed_by,reviewed_at,reason)"
+            " VALUES (?,?,?,?,?,?,?, 'corrected',?,?,?,?,?,?)",
+            (f["loco_id"], f["fact_type"], _clean(new_value), f["source_url"], f["source_archive_id"], f["source_note"], new_asof,
              f["sensitive"], actor.name, ts, actor.name, ts, reason))
         conn.execute("UPDATE loco_facts SET status='rejected', superseded_by=?, reviewed_by=?, reviewed_at=?, reason=? WHERE fact_id=?",
                      (cur.lastrowid, actor.name, ts, reason, fact_id))
@@ -209,6 +229,15 @@ def search_locomotives(conn, actor: Actor, q: str | None = None, wheel: str | No
         out.append({k: l[k] for k in ("loco_id", "name", "railroad", "class_name", "number", "wheel_arrangement", "lost")}
                    | {"facts": len(l["facts"])})
     return out
+
+
+def contribution_queue(conn, actor: Actor) -> list[dict]:
+    """Unreviewed contributions, oldest first, for curators."""
+    require(actor, "loco_queue")
+    rows = conn.execute(
+        "SELECT f.*, l.name, l.railroad, l.number, l.class_name FROM loco_facts f JOIN locomotives l USING (loco_id) "
+        "WHERE f.status IN ('candidate','needs-info') AND f.superseded_by IS NULL ORDER BY f.fact_id").fetchall()
+    return [dict(r) for r in rows]
 
 
 def related_drawings(conn, class_name: str) -> list[dict]:

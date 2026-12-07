@@ -104,6 +104,30 @@
     <label class="f"><span>Include candidates (curator)</span><input type="checkbox" name="include_candidates"></label></div>
     <button class="act" type="submit">Find</button></form></div>
   <div id="locoList"></div>
+  <div class="card"><h3>Add what you know</h3>
+    <p class="muted">Know where a locomotive is, or a fact about it? Add it here. Your contribution is saved as a <b>candidate</b>:
+      nobody sees it, and Ask does not use it, until a curator checks it. Say how you know (a link, or a note such as "visited 5 Dec 2026, on display at the park").
+      Mark a location <i>sensitive</i> if it is private property or should not be public.</p>
+    <form id="contribForm">
+      <div class="row">
+        <label class="f">Locomotive<select name="loco_id" id="contribLoco"><option value="">a locomotive not listed yet</option></select></label>
+        <label class="f">Fact<select name="fact_type"><option value="location">location</option><option value="wheel_arrangement">wheel arrangement (e.g. 4-6-2)</option>
+          <option value="builder">builder</option><option value="build_year">build year</option><option value="owner">owner</option>
+          <option value="status">status (operational, stored, scrapped...)</option><option value="note">other note</option></select></label>
+        <label class="f">Value<input type="text" name="value" maxlength="300" required></label></div>
+      <div class="row" id="newLoco">
+        <label class="f">Name (new locomotive)<input type="text" name="name" maxlength="120"></label>
+        <label class="f">Railroad<input type="text" name="railroad" maxlength="120"></label>
+        <label class="f">Class<input type="text" name="class_name" maxlength="120"></label>
+        <label class="f">Number<input type="text" name="number" maxlength="120"></label></div>
+      <div class="row">
+        <label class="f">Source link (optional)<input type="url" name="source_url" placeholder="https://..."></label>
+        <label class="f">How do you know? (needed if no link)<input type="text" name="source_note" maxlength="300"></label>
+        <label class="f">Date you saw or read it<input type="date" name="as_of"></label>
+        <label class="f"><span>Sensitive location</span><input type="checkbox" name="sensitive"></label></div>
+      <button class="act" type="submit">Submit for review</button></form></div>
+  <div class="card"><h3>Contributions waiting for review (curators)</h3>
+    <button class="act alt" id="loadQueueLoco">Load</button><div id="locoQueue"></div></div>
 </section>
 
 <section id="ask">
@@ -203,6 +227,39 @@ async function loadQueue() {
 }
 $("#refreshQueue").onclick = guard(loadQueue); $("#qAll").onchange = guard(loadQueue);
 
+
+async function fillContrib() {
+  const rs = await api("/locomotives").catch(() => []);
+  $("#contribLoco").innerHTML = '<option value="">a locomotive not listed yet</option>' +
+    rs.map(r => `<option value="${esc(r.loco_id)}">${esc(r.name)} (${esc(r.railroad)} ${esc(r.number)})</option>`).join("");
+  $("#newLoco").style.display = $("#contribLoco").value ? "none" : "";
+}
+$("#contribLoco").onchange = () => { $("#newLoco").style.display = $("#contribLoco").value ? "none" : ""; };
+document.querySelector('[data-t="locos"]').addEventListener("click", () => fillContrib());
+$("#contribForm").onsubmit = guard(async ev => {
+  ev.preventDefault();
+  const f = Object.fromEntries(new FormData(ev.target).entries());
+  let id = f.loco_id;
+  if (!id) id = (await api("/locomotives", {json: {name: f.name, railroad: f.railroad, class_name: f.class_name, number: f.number}})).loco_id;
+  await api(`/locomotives/${id}/facts`, {json: {fact_type: f.fact_type, value: f.value, source_url: f.source_url || null,
+    source_note: f.source_note || null, as_of: f.as_of || "", sensitive: !!f.sensitive}});
+  ev.target.reset(); fillContrib();
+  note("Thank you. Your contribution is waiting for a curator to check it.");
+});
+$("#loadQueueLoco").onclick = guard(async () => {
+  const q = await api("/loco-facts/queue");
+  $("#locoQueue").innerHTML = q.length ? q.map(f => `<div class="card" data-f="${f.fact_id}"><b>${esc(f.name)}</b> (${esc(f.railroad)} ${esc(f.number)}) · ${esc(f.fact_type)}: <b>${esc(f.value)}</b>
+    ${f.sensitive ? '<span class="pill cand">sensitive</span>' : ""}
+    <div class="muted">by ${esc(f.entered_by)} · as of ${esc(f.as_of)} · ${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">source link</a>` : ""}
+      ${esc(f.source_note || "")} ${f.status === "needs-info" ? "· needs info: " + esc(f.reason) : ""}</div>
+    <label class="f">Reason (needed to reject or ask for more)<input type="text" class="why"></label>
+    <button class="act" data-a="accept">Accept</button> <button class="act alt" data-a="needs_info">Needs info</button>
+    <button class="act alt" data-a="reject">Reject</button></div>`).join("") : "<p class='muted'>Nothing waiting.</p>";
+  document.querySelectorAll("#locoQueue [data-a]").forEach(b => b.onclick = guard(async () => {
+    const d = b.closest("[data-f]");
+    await api(`/loco-facts/${d.dataset.f}/review`, {json: {action: b.dataset.a, reason: d.querySelector(".why").value}});
+    note("Saved."); $("#loadQueueLoco").click(); }));
+});
 
 async function showLoco(id, cand) {
   const l = await api(`/locomotives/${id}` + (cand ? "?include_candidates=1" : ""));

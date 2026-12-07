@@ -11,6 +11,8 @@ It stores old media exactly as received, records where each item and each fact c
 | Drawings | Scans in a write-once store, title-block fields with image regions | Curator, beside the source crop | Search, research sets |
 | Locomotive facts (`roundhouse/locomotives.py`) | Location, wheel arrangement (Whyte notation, drawn as a diagram), builder, build year, owner, status, notes; each with a source URL or archive item and an as-of date | Curator | Locomotives tab, `/locomotives`, Ask |
 
+**Anyone can add what they know.** The Locomotives tab has an "Add what you know" form (any role, including Viewer): pick a locomotive or add one that is not listed, give the fact, and say how you know (a link, or a note like "visited 5 Dec 2026, on a plinth at the park"). It is saved as a candidate and stays invisible, and Ask does not use it, until a curator accepts, rejects or asks for more information in the "Contributions waiting for review" list. Each person may have 30 contributions waiting at once, text is length-limited, and every entry and decision is audited with the contributor's name.
+
 A class with no survivors (the Pennsylvania Railroad T1 in the seed data) is flagged **lost**: the bank still holds what is known about it and links to any verified drawings of that class. Locations change, so every fact carries the date it was read. A location marked *sensitive* (for example a privately owned engine) is visible only to Curator, Engineer and Admin.
 
 ## Base project and what this extends
@@ -33,7 +35,7 @@ The AI is never the authority: its output is a labelled candidate or a cited ans
 
 ![Architecture](assets/architecture.png)
 
-Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png). The Locomotives tab (wheel diagram, sourced facts): [`assets/locomotives_ui.png`](assets/locomotives_ui.png).
+Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png). The Locomotives tab (wheel diagram, sourced facts): [`assets/locomotives_ui.png`](assets/locomotives_ui.png). Contributing and the curator queue: [`assets/contribute_ui.png`](assets/contribute_ui.png).
 
 Data flows from input to output in two paths. **Preserve and catalogue:** a scan with its rights statement is registered (write-once master, SHA-256), checked for legibility, passed through the rights gate (K1), and read by the extractor (Tesseract plus rules by default). Rules check each value, which stays a *candidate* until a curator verifies it beside the source crop; only verified fields reach the catalogue. **Ask:** a question is validated and checked by guardrails, planned, answered from retrieved evidence, and self-checked before the user sees it. Humans sit at three points: the curator verifies, the Engineer decides engineering status, and the person reading an answer can open the cited source region. `pytest`, `evaluate_gold.py` and `evaluate_ask.py` test and measure the stages.
 
@@ -55,7 +57,7 @@ python3 -m venv .venv && source .venv/bin/activate
 # 3. install Python dependencies (Flask, Pillow, numpy, requests, pytest)
 make install
 
-# 4. run the tests (149 tests, about 50 s)
+# 4. run the tests (155 tests, about 50 s)
 make test
 
 # 5. build a demo catalogue with the full workflow (generates 78 synthetic sheets, real OCR, scripted curator)
@@ -165,7 +167,7 @@ retrieval of expected records on 17 natural questions (33 expected hits):
 
 | What | Result |
 |---|---|
-| `pytest` (149 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 149 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
+| `pytest` (155 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 155 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
 | `evaluate_ask.py`, 70 predefined questions (12 on locomotive facts) | 70/70 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
 | `evaluate_gold.py`, base pipeline on 78 synthetic sheets | poor scans 10/10 caught, 0/68 false alarms; drawing number 96%, class 100%, assembly 94% ([`docs/results/gold_eval.md`](docs/results/gold_eval.md)) |
 
@@ -183,7 +185,7 @@ Making a system trustworthy mattered more than making it clever. The most useful
 roundhouse/ask.py            Ask agent (plan, retrieve, answer, self-check)      scripts/evaluate_ask.py  Ask evaluation harness
 roundhouse/                  application: pipeline, rules, review, search, API   scripts/demo.py          end-to-end walk-through
 diagrams/architecture.mmd    architecture diagram source (Mermaid)               scripts/render_traces.py traces -> docs/ai_interactions.md
-assets/architecture.png      image rendered from the diagram                     tests/                   149 tests (test_ask.py, test_locomotives.py are new)
+assets/architecture.png      image rendered from the diagram                     tests/                   155 tests (test_ask.py, test_locomotives.py are new)
 model_card.md                reflection, limitations, bias, misuse                docs/results/            saved outputs of every run above
 docs/ai_interactions.md      saved Ask traces (step-by-step)                      docs/                    architecture, traceability, validation, AI log, report draft
 ```

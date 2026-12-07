@@ -55,7 +55,7 @@ def test_fact_without_source_or_date_is_rejected(db):
     with pytest.raises(Unprocessable):
         loco.add_fact(db, VOL, lid, "owner", "Someone", None, None, "2026-12-01")
     with pytest.raises(Unprocessable):
-        loco.add_fact(db, VOL, lid, "owner", "Someone", SRC, None, "")
+        loco.add_fact(db, VOL, lid, "owner", "Someone", SRC, None, "yesterday")      # as_of must be a date
     with pytest.raises(Unprocessable):
         loco.add_fact(db, VOL, lid, "owner", "Someone", "not a url", None, "2026-12-01")
     with pytest.raises(Unprocessable):
@@ -102,8 +102,6 @@ def test_only_curators_review_and_reasons_are_required(db):
             loco.review_fact(db, who, f, "accept")
     with pytest.raises(BadRequest):
         loco.review_fact(db, CUR, f, "reject")
-    with pytest.raises(Forbidden):
-        loco.add_fact(db, VIEW, lid, "owner", "B", SRC, None, "2026-12-01")
 
 
 def test_correction_creates_a_new_row_and_supersedes_the_old(db):
@@ -282,3 +280,68 @@ def test_ask_does_not_state_engineering_approval_for_locomotives(cfg, seeded):
     accept_all_for(seeded, "Big Boy 4014")
     res = ask(cfg, seeded, VIEW, "Is Big Boy 4014 safe to run?")
     assert res["status"] == "refused"
+
+
+# ------------------------------------------------------------------ contributions from anyone
+def test_any_role_can_contribute_but_it_stays_a_candidate(db):
+    lid = make(db, actor=VIEW)                                       # a Viewer adds a locomotive they know about
+    f = loco.add_fact(db, VIEW, lid, "location", "Cody Park, Billings, Montana", None, None, "2026-12-05",
+                      source_note="I visited on 5 Dec 2026; it is on a plinth by the entrance")["fact_id"]
+    assert loco.search_locomotives(db, VIEW) == []                   # not visible to anyone yet
+    q = loco.contribution_queue(db, CUR)
+    assert [x["fact_id"] for x in q] == [f] and q[0]["entered_by"] == "vic" and q[0]["name"] == "Test 1"
+    with pytest.raises(Forbidden):
+        loco.contribution_queue(db, VIEW)                            # only curators and up see the queue
+    loco.review_fact(db, CUR, f, "accept")
+    got = loco.get_locomotive(db, VIEW, lid)["facts"][0]
+    assert got["value"].startswith("Cody Park") and got["source_note"].startswith("I visited") and got["status"] == "verified"
+    assert loco.contribution_queue(db, CUR) == []
+
+
+def test_contribution_without_any_source_or_note_is_refused(db):
+    lid = make(db)
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VIEW, lid, "location", "somewhere", None, None, "2026-12-05")
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VIEW, lid, "location", "somewhere", None, None, "2026-12-05", source_note="   ")
+
+
+def test_contribution_date_defaults_to_today_and_text_is_limited(db):
+    lid = make(db)
+    f = loco.add_fact(db, VIEW, lid, "note", "seen", None, None, "", source_note="saw it")["fact_id"]
+    assert db.execute("SELECT as_of FROM loco_facts WHERE fact_id=?", (f,)).fetchone()[0] == loco.audit.now()[:10]
+    with pytest.raises(BadRequest):
+        loco.add_fact(db, VIEW, lid, "note", "x" * 301, None, None, "", source_note="saw it")
+    with pytest.raises(BadRequest):
+        loco.add_locomotive(db, VIEW, "n" * 121, "r", "c", "99")
+
+
+def test_contributor_cannot_flood_the_review_queue(db):
+    lid = make(db)
+    for i in range(loco.MAX_PENDING_PER_USER):
+        loco.add_fact(db, VIEW, lid, "note", f"fact {i}", None, None, "", source_note="saw it")
+    with pytest.raises(Exception) as e:
+        loco.add_fact(db, VIEW, lid, "note", "one more", None, None, "", source_note="saw it")
+    assert "waiting for review" in str(e.value)
+    loco.add_fact(db, CUR, lid, "note", "curators are not limited", None, None, "", source_note="record")
+
+
+def test_contributed_fact_is_not_quoted_by_ask_until_verified(cfg, db):
+    lid = make(db, name="Local Engine", railroad="Town RR", number="77")
+    f = loco.add_fact(db, VIEW, lid, "location", "Town Park", None, None, "2026-12-05", source_note="plaque in the park")["fact_id"]
+    assert ask(cfg, db, VIEW, "Where is Local Engine?")["status"] == "no_evidence"
+    loco.review_fact(db, CUR, f, "accept")
+    res = ask(cfg, db, VIEW, "Where is Local Engine?")
+    assert res["status"] == "answered" and "Town Park" in res["answer"] and "contributor note: plaque in the park" in res["answer"]
+
+
+def test_api_contribute_and_queue(api):
+    r = api.req("post", "/locomotives", role="Viewer", json={"name": "L", "railroad": "R", "class_name": "C", "number": "55"})
+    assert r.status_code == 201
+    lid = r.get_json()["loco_id"]
+    r = api.req("post", f"/locomotives/{lid}/facts", role="Viewer",
+                json={"fact_type": "location", "value": "Depot", "source_note": "saw it", "as_of": "2026-12-05"})
+    assert r.status_code == 201
+    assert api.req("get", "/loco-facts/queue", role="Viewer").status_code == 403
+    q = api.req("get", "/loco-facts/queue", role="Curator").get_json()
+    assert len(q) == 1 and q[0]["value"] == "Depot"

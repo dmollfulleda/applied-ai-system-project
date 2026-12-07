@@ -171,7 +171,7 @@ def _loco_line(e: dict) -> str:
     order = list(labels)
     groups: dict[tuple, list[dict]] = {}
     for f in sorted(e["facts"], key=lambda f: order.index(f["fact_type"])):
-        groups.setdefault((f["source_url"] or f["source_archive_id"], f["as_of"]), []).append(f)
+        groups.setdefault((f["source_url"] or f["source_archive_id"] or ("contributor note: " + f["source_note"]), f["as_of"]), []).append(f)
     bits = ["; ".join(f"{labels[f['fact_type']]} {f['value']}" for f in fs) + f" (source {src}, as of {asof})"
             for (src, asof), fs in groups.items()]
     lost = " Recorded as lost: none survive." if e["lost"] else ""
@@ -471,7 +471,7 @@ def _loco_evidence(conn, actor, p) -> list[dict]:
                     "lost": l["lost"],
                     "facts": [{"fact_id": f["fact_id"], "fact_type": f["fact_type"], "value": f["value"],
                                "source_url": f["source_url"], "source_archive_id": f["source_archive_id"],
-                               "as_of": f["as_of"]} for f in l["facts"]],
+                               "source_note": f["source_note"], "as_of": f["as_of"]} for f in l["facts"]],
                     "related_ids": [d["archive_id"] for d in l["related_drawings"]],
                     "related_nos": [d["drawing_no"] for d in l["related_drawings"] if d["drawing_no"]]})
     return out

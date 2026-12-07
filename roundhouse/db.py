@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS loco_facts (
     value          TEXT NOT NULL,
     source_url     TEXT,
     source_archive_id TEXT,
+    source_note    TEXT,
     as_of          TEXT NOT NULL,
     status         TEXT NOT NULL DEFAULT 'candidate',
     sensitive      INTEGER NOT NULL DEFAULT 0,
@@ -152,7 +153,7 @@ CREATE TABLE IF NOT EXISTS loco_facts (
     reviewed_by    TEXT,
     reviewed_at    TEXT,
     reason         TEXT,
-    CHECK (source_url IS NOT NULL OR source_archive_id IS NOT NULL)
+    CHECK (source_url IS NOT NULL OR source_archive_id IS NOT NULL OR source_note IS NOT NULL)
 );
 
 CREATE TABLE IF NOT EXISTS audit (

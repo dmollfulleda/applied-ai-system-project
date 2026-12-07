@@ -4,7 +4,7 @@ What was checked, how, what it shows, and what it does not.
 
 ## 1. Automated tests
 
-`make test` runs 149 pytest tests (about 45 s). They cover registration and fixity, quality routing, extraction and the rules, review, the authority boundary, relations, search and packages, export and audit, and one end-to-end run with real OCR (skipped if `tesseract` is missing). CI runs them on every push (`.github/workflows/ci.yml`). The mapping to requirements is in `TRACEABILITY.md`.
+`make test` runs 155 pytest tests (about 45 s). They cover registration and fixity, quality routing, extraction and the rules, review, the authority boundary, relations, search and packages, export and audit, and one end-to-end run with real OCR (skipped if `tesseract` is missing). CI runs them on every push (`.github/workflows/ci.yml`). The mapping to requirements is in `TRACEABILITY.md`.
 
 The scripted demo (`make demo`, transcript in `docs/results/demo_transcript.txt`) walks normal and exception paths: duplicate upload, poor scan, rights-blocked sheet, correction, engineer-only decision, package release, stale package after a late conflict.
 
