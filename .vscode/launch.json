@@ -1,0 +1,58 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Start the Roundhouse (opens the page)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "roundhouse",
+      "args": ["serve", "--port", "5000"],
+      "cwd": "${workspaceFolder}",
+      "env": { "ROUNDHOUSE_DATA": "${workspaceFolder}/var/vscode" },
+      "console": "integratedTerminal",
+      "preLaunchTask": "Load demo locomotive data",
+      "serverReadyAction": {
+        "pattern": "Running on (http://127\\.0\\.0\\.1:[0-9]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "2. Ask a question (answer prints in the terminal)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "roundhouse",
+      "args": ["ask", "${input:question}"],
+      "cwd": "${workspaceFolder}",
+      "env": { "ROUNDHOUSE_DATA": "${workspaceFolder}/var/vscode" },
+      "console": "integratedTerminal",
+      "preLaunchTask": "Load demo locomotive data"
+    },
+    {
+      "name": "3. Run all tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "4. Full demo walkthrough (drawings, review, Ask, locomotives)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/demo.py",
+      "args": ["data/synthetic"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Generate synthetic drawings"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "question",
+      "type": "promptString",
+      "description": "Question for the archive",
+      "default": "What is the wheel arrangement of Union Pacific 4014?"
+    }
+  ]
+}

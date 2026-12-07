@@ -345,3 +345,12 @@ def test_api_contribute_and_queue(api):
     assert api.req("get", "/loco-facts/queue", role="Viewer").status_code == 403
     q = api.req("get", "/loco-facts/queue", role="Curator").get_json()
     assert len(q) == 1 and q[0]["value"] == "Depot"
+
+
+def test_cli_seed_is_candidate_only_unless_demo_flag_is_given(tmp_path, capsys):
+    from roundhouse.cli import main
+    seed = str(Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json")
+    main(["--data", str(tmp_path / "a"), "loco-seed", "--file", seed])
+    assert '"accepted_for_demo"' not in capsys.readouterr().out
+    main(["--data", str(tmp_path / "b"), "loco-seed", "--file", seed, "--accept-for-demo"])
+    assert '"accepted_for_demo": 38' in capsys.readouterr().out

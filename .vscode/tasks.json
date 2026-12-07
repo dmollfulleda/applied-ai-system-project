@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Load demo locomotive data",
+      "type": "shell",
+      "command": "python -m roundhouse loco-seed --accept-for-demo",
+      "options": { "cwd": "${workspaceFolder}", "env": { "ROUNDHOUSE_DATA": "${workspaceFolder}/var/vscode" } },
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Generate synthetic drawings",
+      "type": "shell",
+      "command": "python scripts/make_synthetic_data.py data/synthetic",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    }
+  ]
+}

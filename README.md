@@ -41,6 +41,17 @@ Data flows from input to output in two paths. **Preserve and catalogue:** a scan
 
 Full component and control map, and what was planned versus built: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Run it in VS Code
+
+Open this folder in VS Code and install the Python extension when it offers. Press **F5** (Run and Debug) and choose:
+
+1. **Start the Roundhouse (opens the page)**: loads the locomotive data into a throwaway folder (`var/vscode`) and opens the workbench in your browser. Use the Locomotives tab.
+2. **Ask a question**: prompts for a question and prints the answer, evidence and steps in the terminal.
+3. **Run all tests**.
+4. **Full demo walkthrough**: generates the synthetic drawings and prints the scripted demo.
+
+Option 1 uses `loco-seed --accept-for-demo`, which marks the seed facts verified **only so you can see them at once**. That skips the curator check, so use it only on the throwaway folder. The normal `loco-seed` leaves them as candidates.
+
 ## Setup
 
 Requirements: Python 3.10+, the `tesseract-ocr` binary, and optionally `poppler-utils` (PDF scans). No API key or network access is needed to run anything below.

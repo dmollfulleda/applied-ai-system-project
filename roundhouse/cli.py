@@ -37,6 +37,9 @@ def main(argv=None) -> int:
     k.add_argument("--json", action="store_true", help="print the full JSON including the step trace")
     ls = sub.add_parser("loco-seed", help="load source-cited locomotive facts as unreviewed candidates")
     ls.add_argument("--file", default="data/locomotives_seed.json")
+    ls.add_argument("--accept-for-demo", action="store_true",
+                    help="DEMO ONLY: also mark the seed facts verified so a viewer can see them at once; "
+                         "use a throwaway data folder, because this skips the curator check on purpose")
     sub.add_parser("fixity", help="recompute every checksum; exit 1 on any mismatch (run weekly)")
     sub.add_parser("backup", help="copy database and masters to the backup folder")
     a = p.parse_args(argv)
@@ -60,7 +63,15 @@ def main(argv=None) -> int:
         if a.cmd == "loco-seed":
             from . import locomotives as loco
             from .auth import Actor
-            print(json.dumps(loco.load_seed(conn, Actor("seed-import", "Curator"), Path(a.file))))
+            cur = Actor("seed-import", "Curator")
+            out = loco.load_seed(conn, cur, Path(a.file))
+            if a.accept_for_demo:
+                n = 0
+                for r in conn.execute("SELECT fact_id FROM loco_facts WHERE status='candidate'").fetchall():
+                    loco.review_fact(conn, cur, r["fact_id"], "accept", reason="demo data accepted by --accept-for-demo")
+                    n += 1
+                out["accepted_for_demo"] = n
+            print(json.dumps(out))
             return 0
         if a.cmd == "ask":
             from . import ask as ask_mod
