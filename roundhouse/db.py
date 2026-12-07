@@ -125,6 +125,36 @@ CREATE TABLE IF NOT EXISTS packages (
     released_at  TEXT
 );
 
+CREATE TABLE IF NOT EXISTS locomotives (
+    loco_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    railroad    TEXT NOT NULL,
+    class_name  TEXT NOT NULL,
+    number      TEXT NOT NULL,
+    created_by  TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    UNIQUE (railroad, number)
+);
+
+CREATE TABLE IF NOT EXISTS loco_facts (
+    fact_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    loco_id        INTEGER NOT NULL REFERENCES locomotives(loco_id),
+    fact_type      TEXT NOT NULL,
+    value          TEXT NOT NULL,
+    source_url     TEXT,
+    source_archive_id TEXT,
+    as_of          TEXT NOT NULL,
+    status         TEXT NOT NULL DEFAULT 'candidate',
+    sensitive      INTEGER NOT NULL DEFAULT 0,
+    superseded_by  INTEGER,
+    entered_by     TEXT NOT NULL,
+    entered_at     TEXT NOT NULL,
+    reviewed_by    TEXT,
+    reviewed_at    TEXT,
+    reason         TEXT,
+    CHECK (source_url IS NOT NULL OR source_archive_id IS NOT NULL)
+);
+
 CREATE TABLE IF NOT EXISTS audit (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     ts             TEXT NOT NULL,
@@ -147,7 +177,7 @@ BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 # into a live log because it is append-only).
 CATALOGUE_TABLES = (
     "items", "fields", "relations", "xrefs", "wanted",
-    "review_actions", "escalations", "packages",
+    "review_actions", "escalations", "packages", "locomotives", "loco_facts",
 )
 
 

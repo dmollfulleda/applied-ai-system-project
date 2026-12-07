@@ -47,7 +47,7 @@
 </header>
 <nav id="tabs">
   <button data-t="intake" class="on">Intake</button><button data-t="review">Review queue</button>
-  <button data-t="search">Search</button><button data-t="ask">Ask</button><button data-t="packages">Packages</button>
+  <button data-t="search">Search</button><button data-t="locos">Locomotives</button><button data-t="ask">Ask</button><button data-t="packages">Packages</button>
   <button data-t="wanted">Wanted list</button><button data-t="eng">Engineer</button>
 </nav>
 <main>
@@ -92,6 +92,18 @@
     <label class="muted"><input type="checkbox" name="include_candidates"> include unreviewed candidates (labelled)</label><br>
     <button class="act" type="submit">Search</button></form></div>
   <div id="results"></div>
+</section>
+
+<section id="locos">
+  <div class="banner">Facts about steam locomotives: where they are, wheel arrangement, builder, status. Each fact shows its source and
+    the date it was read. Unreviewed facts are hidden unless a curator asks for candidates.</div>
+  <div class="card"><form id="locoForm"><div class="row">
+    <label class="f">Search<input type="text" name="q" placeholder="4014, Mallard, Roanoke"></label>
+    <label class="f">Wheel arrangement<input type="text" name="wheel" placeholder="4-8-4"></label>
+    <label class="f">Lost<select name="lost"><option value="">any</option><option value="1">lost only</option><option value="0">surviving</option></select></label>
+    <label class="f"><span>Include candidates (curator)</span><input type="checkbox" name="include_candidates"></label></div>
+    <button class="act" type="submit">Find</button></form></div>
+  <div id="locoList"></div>
 </section>
 
 <section id="ask">
@@ -190,6 +202,31 @@ async function loadQueue() {
   }
 }
 $("#refreshQueue").onclick = guard(loadQueue); $("#qAll").onchange = guard(loadQueue);
+
+
+async function showLoco(id, cand) {
+  const l = await api(`/locomotives/${id}` + (cand ? "?include_candidates=1" : ""));
+  const can = $("#role").value === "Curator";
+  $("#locoList").innerHTML = `<div class="card"><b>${esc(l.name)}</b> · ${esc(l.railroad)} ${esc(l.number)} · class ${esc(l.class_name)}
+    ${l.lost ? '<span class="pill cand">lost: none survive</span>' : ""}
+    <div>${l.wheel_svg || '<span class="muted">no verified wheel arrangement</span>'}</div>
+    <table>${l.facts.map(f => `<tr><td>${esc(f.fact_type)}</td><td>${esc(f.value)}</td>
+      <td class="muted">${f.source_url ? `<a href="${esc(f.source_url)}" target="_blank" rel="noopener">source</a>` : esc(f.source_archive_id)} · as of ${esc(f.as_of)}</td>
+      <td><span class="pill ${f.status === "candidate" || f.status === "needs-info" ? "cand" : "ok"}">${esc(f.status)}</span>${f.sensitive ? ' <span class="pill cand">sensitive</span>' : ""}</td>
+      <td>${can && f.status === "candidate" ? `<button class="act" data-acc="${f.fact_id}">Accept</button>` : ""}</td></tr>`).join("")}</table>
+    ${l.related_drawings.length ? `<div class="muted">Verified drawings for class ${esc(l.class_name)}: ${l.related_drawings.map(d => esc(d.drawing_no) + " [" + esc(d.archive_id) + "]").join("; ")}</div>` : ""}</div>`;
+  document.querySelectorAll("[data-acc]").forEach(b => b.onclick = guard(async () => {
+    await api(`/loco-facts/${b.dataset.acc}/review`, {json: {action: "accept"}}); note("Fact verified."); showLoco(id, cand); }));
+}
+$("#locoForm").onsubmit = guard(async ev => {
+  ev.preventDefault();
+  const p = new URLSearchParams(); new FormData(ev.target).forEach((v, k) => { if (v) p.set(k, v === "on" ? "1" : v); });
+  const rs = await api("/locomotives?" + p), cand = p.get("include_candidates") === "1";
+  $("#locoList").innerHTML = rs.length ? rs.map(r => `<div class="card"><a href="#" data-l="${r.loco_id}"><b>${esc(r.name)}</b></a>
+    · ${esc(r.railroad)} ${esc(r.number)} · ${esc(r.wheel_arrangement || "wheel arrangement not verified")}
+    ${r.lost ? '<span class="pill cand">lost</span>' : ""}</div>`).join("") : "<p class='muted'>No verified locomotive facts match.</p>";
+  document.querySelectorAll("[data-l]").forEach(a => a.onclick = guard(async e => { e.preventDefault(); showLoco(a.dataset.l, cand); }));
+});
 
 $("#askForm").onsubmit = guard(async ev => {
   ev.preventDefault();

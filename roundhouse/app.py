@@ -18,6 +18,7 @@ from .db import connect, init_db
 from .errors import BadRequest, Forbidden, NotFound, RoundhouseError
 from .extraction import get_extractor
 from . import ask as ask_mod
+from . import locomotives as loco
 from .preservation import check_fixity
 
 
@@ -200,6 +201,41 @@ def create_app(cfg: Config | None = None, extractor_factory=None, finding_writer
         r = request.args
         return jsonify(search.search(cfg, conn(), a, r.get("class"), r.get("assembly"), r.get("component"),
                                      r.get("drawing_no"), r.get("q"), flag("include_candidates")))
+
+    # ------------------------------------------------------------- locomotives
+    @app.get("/locomotives")
+    def get_locos():
+        a = actor()
+        lost = request.args.get("lost")
+        return jsonify(loco.search_locomotives(conn(), a, request.args.get("q"), request.args.get("wheel"),
+                                               None if lost is None else flag("lost"), flag("include_candidates")))
+
+    @app.post("/locomotives")
+    def post_loco():
+        a, b = actor(), request.get_json(silent=True) or {}
+        return jsonify(loco.add_locomotive(conn(), a, b.get("name"), b.get("railroad"), b.get("class_name"), b.get("number"))), 201
+
+    @app.get("/locomotives/<int:lid>")
+    def get_loco(lid):
+        return jsonify(loco.get_locomotive(conn(), actor(), lid, flag("include_candidates")))
+
+    @app.get("/locomotives/<int:lid>/wheels.svg")
+    def get_wheels(lid):
+        l = loco.get_locomotive(conn(), actor(), lid, flag("include_candidates"))
+        if not l["wheel_svg"]:
+            raise NotFound("no wheel arrangement on record")
+        return Response(l["wheel_svg"], mimetype="image/svg+xml")
+
+    @app.post("/locomotives/<int:lid>/facts")
+    def post_loco_fact(lid):
+        a, b = actor(), request.get_json(silent=True) or {}
+        return jsonify(loco.add_fact(conn(), a, lid, b.get("fact_type"), b.get("value"), b.get("source_url"),
+                                     b.get("source_archive_id"), b.get("as_of", ""), bool(b.get("sensitive")))), 201
+
+    @app.post("/loco-facts/<int:fid>/review")
+    def post_loco_review(fid):
+        a, b = actor(), request.get_json(silent=True) or {}
+        return jsonify(loco.review_fact(conn(), a, fid, b.get("action", ""), b.get("new_value"), b.get("reason"), b.get("as_of")))
 
     # ------------------------------------------------------------------------ ask
     @app.post("/ask")

@@ -35,6 +35,8 @@ def main(argv=None) -> int:
     k.add_argument("--role", default="Curator")
     k.add_argument("--notes", help="folder of .txt/.md collection notes to index as a third source")
     k.add_argument("--json", action="store_true", help="print the full JSON including the step trace")
+    ls = sub.add_parser("loco-seed", help="load source-cited locomotive facts as unreviewed candidates")
+    ls.add_argument("--file", default="data/locomotives_seed.json")
     sub.add_parser("fixity", help="recompute every checksum; exit 1 on any mismatch (run weekly)")
     sub.add_parser("backup", help="copy database and masters to the backup folder")
     a = p.parse_args(argv)
@@ -55,6 +57,11 @@ def main(argv=None) -> int:
             problems = check_fixity(cfg, conn)
             print(json.dumps({"mismatches": problems}, indent=2))
             return 1 if problems else 0
+        if a.cmd == "loco-seed":
+            from . import locomotives as loco
+            from .auth import Actor
+            print(json.dumps(loco.load_seed(conn, Actor("seed-import", "Curator"), Path(a.file))))
+            return 0
         if a.cmd == "ask":
             from . import ask as ask_mod
             from .auth import Actor

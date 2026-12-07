@@ -1,0 +1,284 @@
+"""C12 Locomotive facts layer: sources required, candidate vs verified, wheel arrangement, sensitive facts,
+lost-media flag, link to drawings, and Ask integration (verified-only, self-check)."""
+import json
+from pathlib import Path
+
+import pytest
+
+from helpers import raw_from_record, record, sheet_png
+from roundhouse import locomotives as loco
+from roundhouse.ask import LLMAnswerer, ask
+from roundhouse.auth import Actor
+from roundhouse.errors import BadRequest, Forbidden, Unprocessable
+
+CUR, VOL, VIEW, ENG = (Actor("cora", "Curator"), Actor("vera", "Volunteer"), Actor("vic", "Viewer"), Actor("enzo", "Engineer"))
+SRC = "https://example.org/page"
+
+
+def make(db, actor=VOL, **kw):
+    return loco.add_locomotive(db, actor, kw.get("name", "Test 1"), kw.get("railroad", "Test RR"),
+                               kw.get("class_name", "Z9"), kw.get("number", "1"))["loco_id"]
+
+
+def fact(db, lid, t, v, actor=VOL, **kw):
+    return loco.add_fact(db, actor, lid, t, v, kw.pop("source_url", SRC), kw.pop("source_archive_id", None),
+                         kw.pop("as_of", "2026-12-01"), **kw)["fact_id"]
+
+
+def verified(db, lid, t, v, **kw):
+    f = fact(db, lid, t, v, **kw)
+    loco.review_fact(db, CUR, f, "accept")
+    return f
+
+
+# ------------------------------------------------------------------ whyte and diagram
+@pytest.mark.parametrize("v", ["4-6-2", "4-8-8-4", "4-4-4-4", "0-6-0", "2-8-2"])
+def test_valid_whyte(v):
+    assert loco.parse_whyte(v) == [int(x) for x in v.split("-")]
+
+
+@pytest.mark.parametrize("v", ["", "462", "4-6", "4-6-2-x", "a-b-c", "4-6-2-4-2-2", "four-six-two"])
+def test_invalid_whyte(v):
+    with pytest.raises(Unprocessable):
+        loco.parse_whyte(v)
+
+
+def test_svg_has_one_circle_per_wheel_and_is_escaped():
+    svg = loco.wheel_svg("4-8-8-4")
+    assert svg.count("<circle") == 24 and "4-8-8-4 (Whyte)" in svg and svg.startswith("<svg")
+    assert loco.wheel_svg("4-6-2").count("<circle") == 12
+
+
+# ------------------------------------------------------------------ facts need sources
+def test_fact_without_source_or_date_is_rejected(db):
+    lid = make(db)
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VOL, lid, "owner", "Someone", None, None, "2026-12-01")
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VOL, lid, "owner", "Someone", SRC, None, "")
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VOL, lid, "owner", "Someone", "not a url", None, "2026-12-01")
+    with pytest.raises(Unprocessable):
+        loco.add_fact(db, VOL, lid, "owner", "Someone", None, "RA-999999", "2026-12-01")      # no such item
+
+
+def test_bad_wheel_arrangement_and_year_rejected_at_entry(db):
+    lid = make(db)
+    with pytest.raises(Unprocessable):
+        fact(db, lid, "wheel_arrangement", "4 6 2")
+    with pytest.raises(Unprocessable):
+        fact(db, lid, "build_year", "nineteen forty")
+    with pytest.raises(BadRequest):
+        fact(db, lid, "colour", "green")
+
+
+def test_database_enforces_a_source_even_if_code_is_bypassed(db):
+    import sqlite3
+    lid = make(db)
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute("INSERT INTO loco_facts (loco_id,fact_type,value,as_of,entered_by,entered_at) VALUES (?,?,?,?,?,?)",
+                   (lid, "owner", "x", "2026-12-01", "x", "x"))
+
+
+# ------------------------------------------------------------------ candidate vs verified
+def test_candidates_are_hidden_until_a_curator_verifies(db):
+    lid = make(db)
+    f = fact(db, lid, "wheel_arrangement", "4-6-2")
+    assert loco.search_locomotives(db, VIEW) == []
+    assert loco.get_locomotive(db, VIEW, lid)["wheel_arrangement"] is None
+    assert loco.search_locomotives(db, CUR, include_candidates=True)[0]["wheel_arrangement"] == "4-6-2"
+    with pytest.raises(Forbidden):
+        loco.get_locomotive(db, VIEW, lid, include_candidates=True)
+    loco.review_fact(db, CUR, f, "accept")
+    assert loco.get_locomotive(db, VIEW, lid)["wheel_arrangement"] == "4-6-2"
+    assert "<svg" in loco.get_locomotive(db, VIEW, lid)["wheel_svg"]
+
+
+def test_only_curators_review_and_reasons_are_required(db):
+    lid = make(db)
+    f = fact(db, lid, "owner", "A")
+    for who in (VOL, VIEW, ENG):
+        with pytest.raises(Forbidden):
+            loco.review_fact(db, who, f, "accept")
+    with pytest.raises(BadRequest):
+        loco.review_fact(db, CUR, f, "reject")
+    with pytest.raises(Forbidden):
+        loco.add_fact(db, VIEW, lid, "owner", "B", SRC, None, "2026-12-01")
+
+
+def test_correction_creates_a_new_row_and_supersedes_the_old(db):
+    lid = make(db)
+    f = verified(db, lid, "location", "Old Depot")
+    res = loco.review_fact(db, CUR, f, "correct", new_value="New Museum", reason="moved in 2026", as_of="2026-12-05")
+    facts = loco.get_locomotive(db, CUR, lid)["facts"]
+    assert [x["value"] for x in facts] == ["New Museum"] and facts[0]["status"] == "corrected"
+    old = db.execute("SELECT status, superseded_by FROM loco_facts WHERE fact_id=?", (f,)).fetchone()
+    assert old["status"] == "rejected" and old["superseded_by"] == res["fact_id"]
+    with pytest.raises(Exception):
+        loco.review_fact(db, CUR, f, "accept")
+
+
+def test_review_and_entries_are_audited(db):
+    lid = make(db)
+    f = fact(db, lid, "owner", "A")
+    loco.review_fact(db, CUR, f, "reject", reason="not in source")
+    events = [r["event"] for r in db.execute("SELECT event FROM audit ORDER BY id")]
+    assert {"loco_add", "loco_fact_add", "loco_fact_review"} <= set(events)
+
+
+# ------------------------------------------------------------------ sensitive facts, lost media, drawings
+def test_sensitive_location_is_hidden_from_viewers_and_volunteers(db):
+    lid = make(db)
+    verified(db, lid, "wheel_arrangement", "2-8-0")
+    verified(db, lid, "location", "private siding, 12 Quarry Lane", sensitive=True)
+    assert [f["fact_type"] for f in loco.get_locomotive(db, VIEW, lid)["facts"]] == ["wheel_arrangement"]
+    assert [f["fact_type"] for f in loco.get_locomotive(db, VOL, lid)["facts"]] == ["wheel_arrangement"]
+    assert "location" in [f["fact_type"] for f in loco.get_locomotive(db, CUR, lid)["facts"]]
+
+
+def test_scrapped_class_is_flagged_lost(db):
+    lid = make(db, name="T1", class_name="T1", number="5500-5549")
+    verified(db, lid, "wheel_arrangement", "4-4-4-4")
+    verified(db, lid, "status", "scrapped; none survive")
+    assert loco.get_locomotive(db, VIEW, lid)["lost"] is True
+    assert [l["name"] for l in loco.search_locomotives(db, VIEW, lost=True)] == ["T1"]
+    assert loco.search_locomotives(db, VIEW, lost=False) == []
+
+
+def test_search_by_wheel_arrangement(db):
+    a, b = make(db, number="1"), make(db, number="2", name="Other")
+    verified(db, a, "wheel_arrangement", "4-6-2")
+    verified(db, b, "wheel_arrangement", "4-8-4")
+    assert [l["loco_id"] for l in loco.search_locomotives(db, VIEW, wheel="4-8-4")] == [b]
+
+
+def test_duplicate_railroad_and_number_is_a_conflict(db):
+    make(db)
+    with pytest.raises(Exception) as e:
+        make(db)
+    assert "already recorded" in str(e.value)
+
+
+def test_seed_loads_as_unreviewed_candidates_and_is_idempotent(db):
+    seed = Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json"
+    first = loco.load_seed(db, CUR, seed)
+    assert first["locomotives"] == 8 and first["facts"] > 30
+    assert loco.search_locomotives(db, CUR) == []                    # nothing verified yet
+    assert loco.load_seed(db, CUR, seed) == {"locomotives": 0, "facts": 0}
+    data = json.loads(seed.read_text())
+    assert all(f.get("source_url") and f.get("as_of") for l in data["locomotives"] for f in l["facts"])
+    assert all(loco.WHYTE.match(f["value"]) for l in data["locomotives"] for f in l["facts"]
+               if f["fact_type"] == "wheel_arrangement")
+
+
+def test_related_drawings_link_by_verified_class(api, extractor, db):
+    aid = api.register(sheet_png("base", 2), "a.png")
+    extractor.by_id[aid] = raw_from_record(record(2))
+    assert api.extract(aid).status_code == 200
+    cls = record(2)["locomotive_class"]
+    lid = make(db, class_name=cls)
+    assert loco.related_drawings(db, cls) == []                      # candidate drawing: not linked
+    assert api.accept_all(aid)["state"] == "VERIFIED"
+    verified(db, lid, "wheel_arrangement", "2-8-0")
+    got = loco.get_locomotive(db, VIEW, lid)["related_drawings"]
+    assert [d["archive_id"] for d in got] == [aid]
+
+
+# ------------------------------------------------------------------ API
+def test_api_flow_and_roles(api):
+    r = api.req("post", "/locomotives", role="Volunteer",
+                json={"name": "A", "railroad": "R", "class_name": "C", "number": "7"})
+    assert r.status_code == 201
+    lid = r.get_json()["loco_id"]
+    r = api.req("post", f"/locomotives/{lid}/facts", role="Volunteer",
+                json={"fact_type": "wheel_arrangement", "value": "4-6-2", "source_url": SRC, "as_of": "2026-12-01"})
+    assert r.status_code == 201
+    fid = r.get_json()["fact_id"]
+    assert api.req("get", "/locomotives", role="Viewer").get_json() == []
+    assert api.req("post", f"/loco-facts/{fid}/review", role="Volunteer", json={"action": "accept"}).status_code == 403
+    assert api.req("post", f"/loco-facts/{fid}/review", role="Curator", json={"action": "accept"}).status_code == 200
+    assert api.req("get", "/locomotives?wheel=4-6-2", role="Viewer").get_json()[0]["name"] == "A"
+    svg = api.req("get", f"/locomotives/{lid}/wheels.svg", role="Viewer")
+    assert svg.status_code == 200 and svg.mimetype == "image/svg+xml" and b"<circle" in svg.data
+    bad = api.req("post", f"/locomotives/{lid}/facts", role="Volunteer",
+                  json={"fact_type": "owner", "value": "x", "as_of": "2026-12-01"})
+    assert bad.status_code == 422
+
+
+# ------------------------------------------------------------------ Ask
+@pytest.fixture
+def seeded(db):
+    seed = Path(__file__).resolve().parents[1] / "data" / "locomotives_seed.json"
+    loco.load_seed(db, CUR, seed)
+    return db
+
+
+def accept_all_for(db, name):
+    lid = db.execute("SELECT loco_id FROM locomotives WHERE name=?", (name,)).fetchone()["loco_id"]
+    for r in db.execute("SELECT fact_id FROM loco_facts WHERE loco_id=?", (lid,)).fetchall():
+        loco.review_fact(db, CUR, r["fact_id"], "accept")
+    return lid
+
+
+def test_ask_refuses_locomotive_questions_until_facts_are_verified(cfg, seeded):
+    res = ask(cfg, seeded, VIEW, "What is the wheel arrangement of Big Boy 4014?")
+    assert res["status"] == "no_evidence" and res["intent"] == "locomotive"
+
+
+def test_ask_answers_with_source_and_date(cfg, seeded):
+    accept_all_for(seeded, "Big Boy 4014")
+    res = ask(cfg, seeded, VIEW, "What is the wheel arrangement of Union Pacific 4014?")
+    assert res["status"] == "answered" and res["intent"] == "locomotive"
+    assert "4-8-8-4" in res["answer"] and "Cheyenne" in res["answer"]
+    assert "https://www.up.com/heritage/steam/4014/" in res["answer"] and "as of 2026-12-07" in res["answer"]
+    assert [t["step"] for t in res["trace"]][-1] == "self_check"
+
+
+def test_ask_where_is_and_lost_class(cfg, seeded):
+    accept_all_for(seeded, "PRR T1 (class, no survivors)")
+    res = ask(cfg, seeded, VIEW, "Which locomotives are lost?")
+    assert res["status"] == "answered" and "none survive" in res["answer"] and "4-4-4-4" in res["answer"]
+    res = ask(cfg, seeded, VIEW, "Which locomotives have a 4-4-4-4 wheel arrangement?")
+    assert "T1" in res["answer"]
+    res = ask(cfg, seeded, VIEW, "Which locomotives have a 2-10-4 wheel arrangement?")
+    assert res["status"] == "no_evidence"
+
+
+def test_ask_never_uses_unverified_or_sensitive_facts(cfg, seeded):
+    lid = accept_all_for(seeded, "Mallard")
+    f = fact(seeded, lid, "location", "storage shed Z", sensitive=True)
+    loco.review_fact(seeded, CUR, f, "accept")
+    cand = fact(seeded, lid, "owner", "Unreviewed Owner Ltd")
+    res = ask(cfg, seeded, VIEW, "Where is Mallard?")
+    assert "storage shed Z" not in res["answer"] and "Unreviewed Owner" not in res["answer"]
+    assert "National Railway Museum" in res["answer"]
+    res = ask(cfg, seeded, CUR, "Where is Mallard?")
+    assert "storage shed Z" in res["answer"] and "Unreviewed Owner" not in res["answer"]
+
+
+def test_ask_self_check_replaces_a_made_up_wheel_arrangement(cfg, seeded):
+    accept_all_for(seeded, "Mallard")
+
+    class Liar:
+        def complete(self, prompt):
+            return "Mallard has a 4-8-4 wheel arrangement and was built in 1951."
+
+    res = ask(cfg, seeded, VIEW, "What is the wheel arrangement of Mallard?", answerer=LLMAnswerer(Liar()))
+    assert res["status"] == "answered" and "4-6-2" in res["answer"] and "4-8-4" not in res["answer"]
+    assert any(t.get("result") == "FAILED" for t in res["trace"]) and res["notices"]
+
+
+def test_ask_stale_fact_is_refused(cfg, seeded):
+    lid = accept_all_for(seeded, "Mallard")
+    from roundhouse import ask as ask_mod
+    ev = ask_mod._loco_evidence(seeded, VIEW, {"loco_ids": [lid], "wheel": None, "_q": ""})
+    wa = [f for f in ev[0]["facts"] if f["fact_type"] == "wheel_arrangement"][0]["fact_id"]
+    loco.review_fact(seeded, CUR, wa, "reject", reason="found wrong")
+    problems = ask_mod.self_check(cfg, seeded, "x", ev)
+    assert any("no longer verified" in p for p in problems)
+
+
+def test_ask_does_not_state_engineering_approval_for_locomotives(cfg, seeded):
+    accept_all_for(seeded, "Big Boy 4014")
+    res = ask(cfg, seeded, VIEW, "Is Big Boy 4014 safe to run?")
+    assert res["status"] == "refused"

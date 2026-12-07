@@ -39,6 +39,10 @@ PERMISSIONS: dict[str, set[str]] = {
     "export":            {"Curator", "Admin"},
     "audit_read":        {"Curator", "Admin"},
     "fixity":            {"Admin"},
+    "loco_add":          {"Volunteer", "Curator", "Admin"},
+    "loco_review":       {"Curator"},
+    "loco_view":         set(ROLES),
+    "loco_view_sensitive": {"Curator", "Engineer", "Admin"},
     "queue":             {"Curator", "Engineer", "Admin"},
 }
 
