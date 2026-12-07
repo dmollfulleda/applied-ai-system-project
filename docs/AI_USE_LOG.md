@@ -17,7 +17,7 @@ TODO(author): list any other AI tools you used for Assignment 2 or the report.
 |---|---|---|
 | Direction | None | I decided to build the Final Project on my Assignment 2 design rather than continue Assignment 2 or start a new idea. TODO(author): confirm. |
 | Design | Implemented the Assignment 2 components and controls as code | The design (components, controls, authority boundary) is from my Assignment 2 report. TODO(author): say how much of that report was your own work and how much was AI-assisted. |
-| Code and tests | Wrote the modules, 115 tests, scripts, the Ask agent and its evaluation harness | TODO(author): which parts you read line by line, ran yourself, and changed |
+| Code and tests | Wrote the modules, 149 tests, scripts, the Ask agent and its evaluation harness | TODO(author): which parts you read line by line, ran yourself, and changed |
 | Synthetic data and evaluation | Wrote the generator and evaluation | I know the numbers are optimistic and say so in the docs. TODO(author) |
 | Documentation | Drafted README, architecture, traceability, validation, this log | TODO(author): rewrite in your own words where you want to, and check each claim against the code |
 
@@ -35,6 +35,7 @@ These came from running the system, not from reading it, and are good to cite in
 | First Ask evaluation run | Scored 54/58: gaps question returned nothing, an unknown class was silently dropped, extra keywords were ignored in listings | Fixed, regression tests added; a fourth phrasing of the unknown-class bug found later by hand and fixed |
 | Ask guardrail | The approval-claim check matched the system's own disclaimer, so every answer was refused | Disclaimer reworded; lesson: test a rule against the system's own output |
 | Alternative for the AI feature | A model- and embedding-based retrieval pipeline | Set aside: no network or key here, not reproducible, over-built; model kept as an optional hook behind the self-check |
+| Seed locomotive facts | First attempt fetched Wikipedia pages directly and every fetch was refused; later fetches gave several facts that disagree between sources (T1 scrapping dates; Flying Scotsman location listing looked stale) | Search first, fetch only returned links; conflicting facts kept as notes or left unreviewed; all seed facts enter as candidates for a curator |
 | Assignment 2 said FastAPI | The build uses Flask | Kept Flask and documented the change |
 | Accuracy on synthetic data | Easy to read as a result about real drawings | Labelled in every place the numbers appear; not claimed as evidence |
 

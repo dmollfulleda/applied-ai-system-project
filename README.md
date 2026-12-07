@@ -1,8 +1,17 @@
 # Restoration of Media: Roundhouse Archive
 
-A preservation and cataloguing bank for scans of historic locomotive drawings, with an **Ask agent** that answers questions only from records a person has verified, shows its sources, and refuses to guess.
+A data bank for **lost and at-risk media about steam locomotives**: scans of historic drawings, and sourced facts about the locomotives themselves (where they are, wheel arrangement, builder, year, whether any survive). An **Ask agent** answers questions only from records a person has verified, shows its sources, and refuses to guess.
 
-It stores old media exactly as received, records where each item came from, and makes it findable. It does not create new designs, drawings or fabrication data.
+It stores old media exactly as received, records where each item and each fact came from, and makes it findable. It does not create new designs, drawings or fabrication data.
+
+**Two layers, one rule (nothing is trusted until a person verifies it):**
+
+| Layer | Holds | Verified by | Shown as |
+|---|---|---|---|
+| Drawings | Scans in a write-once store, title-block fields with image regions | Curator, beside the source crop | Search, research sets |
+| Locomotive facts (`roundhouse/locomotives.py`) | Location, wheel arrangement (Whyte notation, drawn as a diagram), builder, build year, owner, status, notes; each with a source URL or archive item and an as-of date | Curator | Locomotives tab, `/locomotives`, Ask |
+
+A class with no survivors (the Pennsylvania Railroad T1 in the seed data) is flagged **lost**: the bank still holds what is known about it and links to any verified drawings of that class. Locations change, so every fact carries the date it was read. A location marked *sensitive* (for example a privately owned engine) is visible only to Curator, Engineer and Admin.
 
 ## Base project and what this extends
 
@@ -15,7 +24,7 @@ It stores old media exactly as received, records where each item came from, and 
 | **Retrieval (RAG)** | Structured search over verified records plus a TF-IDF index over **three sources**: catalogue records, curator-confirmed links and the wanted list, and optional collection notes |
 | **Agent loop** | validate, plan (intent and entities), act (tool calls), answer, self-check; every step is saved in a trace |
 | **Reliability and guardrails** | refuses injection, write and engineering-approval requests; answers "no evidence" instead of guessing; a self-check replaces any answer that cites something outside its evidence |
-| **Evaluation harness** | `scripts/evaluate_ask.py` runs 58 predefined questions and prints pass/fail, confidence, and a before/after comparison |
+| **Evaluation harness** | `scripts/evaluate_ask.py` runs 70 predefined questions and prints pass/fail, confidence, and a before/after comparison |
 | **Integration** | `POST /ask`, a new Ask tab in the review workbench, `python -m roundhouse ask`, audit-logged, role-checked |
 
 The AI is never the authority: its output is a labelled candidate or a cited answer, and a person decides what becomes verified.
@@ -24,7 +33,7 @@ The AI is never the authority: its output is a labelled candidate or a cited ans
 
 ![Architecture](assets/architecture.png)
 
-Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png).
+Source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) (Mermaid; this image is generated from it). The Ask tab in the workbench: [`assets/ask_ui.png`](assets/ask_ui.png). The Locomotives tab (wheel diagram, sourced facts): [`assets/locomotives_ui.png`](assets/locomotives_ui.png).
 
 Data flows from input to output in two paths. **Preserve and catalogue:** a scan with its rights statement is registered (write-once master, SHA-256), checked for legibility, passed through the rights gate (K1), and read by the extractor (Tesseract plus rules by default). Rules check each value, which stays a *candidate* until a curator verifies it beside the source crop; only verified fields reach the catalogue. **Ask:** a question is validated and checked by guardrails, planned, answered from retrieved evidence, and self-checked before the user sees it. Humans sit at three points: the curator verifies, the Engineer decides engineering status, and the person reading an answer can open the cited source region. `pytest`, `evaluate_gold.py` and `evaluate_ask.py` test and measure the stages.
 
@@ -46,7 +55,7 @@ python3 -m venv .venv && source .venv/bin/activate
 # 3. install Python dependencies (Flask, Pillow, numpy, requests, pytest)
 make install
 
-# 4. run the tests (115 tests, about 50 s)
+# 4. run the tests (149 tests, about 50 s)
 make test
 
 # 5. build a demo catalogue with the full workflow (generates 78 synthetic sheets, real OCR, scripted curator)
@@ -57,7 +66,7 @@ make ask Q="Which boiler drawings do we hold for class N4?"
 ROUNDHOUSE_DATA=var/demo make serve        # http://127.0.0.1:5000, open the "Ask" tab
 
 # 7. run the evaluation harnesses
-make eval-ask      # 58 questions on the Ask agent
+make eval-ask      # 70 questions on the Ask agent
 make eval          # base pipeline against the answer key
 ```
 
@@ -114,7 +123,7 @@ $ curl -s -X POST localhost:5000/ask -H "X-User: cora" -H "X-Role: Curator" \
 ```text
 $ make eval-ask
 ASK EVALUATION
-cases: 58   passed: 58   failed: 0   score: 100.0%
+cases: 70   passed: 70   failed: 0   score: 100.0%
 mean confidence on answered questions: 0.85
 
   lookup             14/14 PASS        free_text           4/4  PASS
@@ -156,11 +165,11 @@ retrieval of expected records on 17 natural questions (33 expected hits):
 
 | What | Result |
 |---|---|
-| `pytest` (115 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask) | 115 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
-| `evaluate_ask.py`, 58 predefined questions | 58/58 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
+| `pytest` (149 tests: preservation, quality, extraction, review, authority, relations, search, packages, export, audit, Ask, locomotives) | 149 passed ([`docs/results/pytest_output.txt`](docs/results/pytest_output.txt)) |
+| `evaluate_ask.py`, 70 predefined questions (12 on locomotive facts) | 70/70 after fixes ([`docs/results/ask_eval.md`](docs/results/ask_eval.md)) |
 | `evaluate_gold.py`, base pipeline on 78 synthetic sheets | poor scans 10/10 caught, 0/68 false alarms; drawing number 96%, class 100%, assembly 94% ([`docs/results/gold_eval.md`](docs/results/gold_eval.md)) |
 
-**What worked:** structured questions, guardrail refusals, and the self-check were reliable on the test set. **What didn't, at first:** the first evaluation run passed 54 of 58 and exposed three real defects (a gaps question that returned nothing, an unknown class silently ignored, extra keywords ignored in a listing); all are fixed with regression tests. **What I learned:** a guardrail must be tested against the system's own output (my approval-claim check initially refused every answer because the standard disclaimer tripped it), and a high score on questions I wrote myself is not a blind test.
+**What worked:** structured questions, guardrail refusals, and the self-check were reliable on the test set. **What didn't, at first:** the first evaluation run (58 cases, before the locomotive cases were added) passed 54 of 58 and exposed three real defects (a gaps question that returned nothing, an unknown class silently ignored, extra keywords ignored in a listing); all are fixed with regression tests. **What I learned:** a guardrail must be tested against the system's own output (my approval-claim check initially refused every answer because the standard disclaimer tripped it), and a high score on questions I wrote myself is not a blind test.
 
 **Honest limits.** All data is synthetic, and in the Ask evaluation extraction is scripted to be perfect, so this tests retrieval, guardrails and self-checking, not OCR or model accuracy. The before/after comparison is generous to Ask (the old keyword box does a literal substring match). No testing with real users or real drawings has been done. See [`model_card.md`](model_card.md) for limitations, biases, misuse and the AI-collaboration reflection, and [`docs/VALIDATION.md`](docs/VALIDATION.md) for what is not yet validated.
 
@@ -174,7 +183,7 @@ Making a system trustworthy mattered more than making it clever. The most useful
 roundhouse/ask.py            Ask agent (plan, retrieve, answer, self-check)      scripts/evaluate_ask.py  Ask evaluation harness
 roundhouse/                  application: pipeline, rules, review, search, API   scripts/demo.py          end-to-end walk-through
 diagrams/architecture.mmd    architecture diagram source (Mermaid)               scripts/render_traces.py traces -> docs/ai_interactions.md
-assets/architecture.png      image rendered from the diagram                     tests/                   115 tests (test_ask.py is new)
+assets/architecture.png      image rendered from the diagram                     tests/                   149 tests (test_ask.py, test_locomotives.py are new)
 model_card.md                reflection, limitations, bias, misuse                docs/results/            saved outputs of every run above
 docs/ai_interactions.md      saved Ask traces (step-by-step)                      docs/                    architecture, traceability, validation, AI log, report draft
 ```

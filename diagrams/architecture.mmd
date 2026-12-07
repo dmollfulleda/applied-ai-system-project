@@ -27,11 +27,18 @@ flowchart TD
     end
 
     CAT[("C6 Catalogue: VERIFIED fields,<br/>each with an image region")]
+
+    subgraph LOCO["LOCOMOTIVE FACTS  (locomotives)"]
+        LIN["C12 Fact entry: needs a source<br/>(URL or archive item) + as-of date;<br/>Whyte notation validated"]
+        LCAND[("Candidate facts<br/>never shown or quoted")]
+        LVER[("VERIFIED facts: location, wheel<br/>arrangement, builder, status;<br/>sensitive facts Curator-only")]
+        LWH["Wheel-arrangement diagram (SVG)<br/>+ lost-media flag + link to drawings by class"]
+    end
     AUD[("C10 Audit log<br/>append-only")]
 
     subgraph ASK["C11 ASK AGENT  (ask.py): plan, act, check"]
         A1["1 validate + guardrails:<br/>injection, write, approval requests refused"]
-        A2["2 plan: intent + entities<br/>(lookup, listing, history, gaps, free text)"]
+        A2["2 plan: intent + entities<br/>(lookup, listing, history, gaps,<br/>locomotive, free text)"]
         A3["3 retrieve:<br/>structured search (K4)<br/>+ TF-IDF over 3 sources"]
         A4["4 answer: template (default)<br/>or optional text model"]
         A5{"5 self-check:<br/>every ID and number in evidence?<br/>still verified? no approval claim?"}
@@ -53,9 +60,9 @@ flowchart TD
     end
 
     subgraph TEST["TESTING AND EVALUATION"]
-        T1["pytest: 115 tests"]
+        T1["pytest: 149 tests"]
         T2["evaluate_gold.py:<br/>pipeline vs answer key"]
-        T3["evaluate_ask.py:<br/>58 predefined questions"]
+        T3["evaluate_ask.py:<br/>70 predefined questions"]
     end
 
     V --> INT --> MAS --> PREP
@@ -67,6 +74,9 @@ flowchart TD
     CUR -->|verified| CAT
     CUR -.->|engineering question| ENG -.-> CAT
 
+    LIN --> LCAND --> CUR
+    CUR -->|verified| LVER --> LWH
+    LVER --> A3
     CAT --> S1
     CAT --> S2
     S1 & S2 & S3 --> A3
@@ -80,6 +90,7 @@ flowchart TD
     CAT --> PKG
     CAT --> EXP
 
+    LIN -.-> AUD
     INT -.-> AUD
     CUR -.-> AUD
     ENG -.-> AUD

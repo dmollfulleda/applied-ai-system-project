@@ -51,9 +51,9 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 
 <h2>1. Executive Summary</h2>
 <p>The record of how steam locomotives were designed and built survives mostly as old media: blueprints, ink-on-linen tracings, diazo prints, photographs and works records held by archives, railway museums, heritage railroads and private collectors. The people who made them are gone and the media are deteriorating. Diazo prints yellow and turn brittle, and sheets used as shop tools are torn and repaired [5]. Groups that depend on them already spend large effort finding and scanning them: the A1 Steam Locomotive Trust examined almost 400 drawings and cross-referenced 300 more before building <i>Tornado</i> [2], and the PRR T1 Trust lists over 1,200 sheets in its drawing program [1]. In a typical small collection, scans end up in shared folders with hand-typed names and no link between a sheet, its revisions, its source or its rights.</p>
-<p><b>The idea has shifted slightly.</b> Assignment 2 described an AI-assisted tool to support restoration and new-build work, including source-cited drawing-set packages for the shop. This report re-frames the project as a <b>data bank for historic media</b>: a secure place to store old designs and media exactly as received, catalogue them, and record where each came from and what is known about it. It <b>does not build anything new</b>. It creates no new designs, drawings, or fabrication data, and everything it returns is a faithful, source-cited record of something that already exists. The underlying design is unchanged: the same pipeline, the same controls, and the same code, now aimed at preservation and retrieval instead of production.</p>
+<p><b>The idea has shifted slightly.</b> Assignment 2 described an AI-assisted tool to support restoration and new-build work, including source-cited drawing-set packages for the shop. This report re-frames the project as a <b>data bank for lost and at-risk media about steam locomotives</b>, covering both historic drawings and sourced facts about the locomotives themselves (where they are, wheel arrangement, builder, year, whether any survive): a secure place to store old designs and media exactly as received, catalogue them, and record where each came from and what is known about it. It <b>does not build anything new</b>. It creates no new designs, drawings, or fabrication data, and everything it returns is a faithful, source-cited record of something that already exists. The drawing pipeline and its controls are unchanged. A <b>locomotive facts layer</b> (C12) was added: each fact carries a source and an as-of date, stays a candidate until a curator verifies it, and a locomotive class with no survivors (the Pennsylvania Railroad T1 in the seed data) is flagged as lost. The wheel arrangement is validated as Whyte notation and drawn as a diagram.</p>
 <p><b>How it works.</b> Each scan is copied once into a write-once store with a checksum. A reader (an offline OCR baseline in the prototype, a vision model as an option) proposes catalogue values, each pointing at the image region it came from. Deterministic rules check them, a curator verifies them beside the source, and only verified records appear in search and in research sets. No automated step can mark anything as fit for engineering use; that stays with a named human role.</p>
-<p><b>Where it stands.</b> A working prototype is implemented (115 automated tests pass) and measured on a generated 78-sheet collection. Those measurements show the design behaves as intended; they are <b>not</b> evidence about real, aged drawings or about a generative model. The stakeholder interview and the human studies are not yet done (Section 9.4).</p>
+<p><b>Where it stands.</b> A working prototype is implemented (149 automated tests pass) and measured on a generated 78-sheet collection. Those measurements show the design behaves as intended; they are <b>not</b> evidence about real, aged drawings or about a generative model. The stakeholder interview and the human studies are not yet done (Section 9.4).</p>
 
 <h2>2. What Changed Since Assignment 2</h2>
 <h3>2.1 The shift</h3>
@@ -74,7 +74,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <li>The rights gate and role-based access. The engineering-authority control (K5) stays as a safeguard: the bank never marks a record as fit for use, and says so on its records.</li>
 </ul>
 <h3>2.3 What this does to the implementation</h3>
-<p>The shift is mostly one of purpose and wording, so the code did not change. Two consequences matter and are stated plainly:</p>
+<p>For the drawings the shift is mostly one of purpose and wording, so that code did not change; the locomotive facts layer is new code. Two consequences matter and are stated plainly:</p>
 <ul>
 <li><b>Other media types are not built.</b> The prototype accepts and preserves any PNG, TIFF, JPEG or PDF scan, but its catalogue fields (drawing number, class, assembly and so on) and its extractor are specific to drawing title blocks. Cataloguing a photograph or a ledger page needs a configurable metadata profile per media type. That is the first planned extension, not a finished feature.</li>
 <li><b>The "package" feature is retained but reframed.</b> It is kept because it is a useful retrieval view (latest verified revision of each sheet, known gaps, citations) and because the citation check is one of the project's tested controls.</li>
@@ -158,6 +158,7 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>C8</td><td>Search</td><td><code>search.py</code></td><td>Verified only by default; candidates need a role and are labelled.</td></tr>
 <tr><td>C9</td><td>Research sets</td><td><code>packages.py</code></td><td>Latest verified revision, gaps, finding aid, citation check, curator release.</td></tr>
 <tr><td>C10</td><td>Audit log</td><td><code>audit.py</code>, DB triggers</td><td>Append-only: triggers refuse update and delete.</td></tr>
+<tr><td>C12</td><td>Locomotive facts (added for the lost-media reframing)</td><td><code>locomotives.py</code></td><td>Sourced, dated facts about locomotives; Whyte validation and wheel diagram; lost-class flag; sensitive locations visible to Curator, Engineer and Admin only; candidate until a curator verifies; link to drawings by class. Seed facts were read from public web pages and are unreviewed candidates until a person checks them.</td></tr>
 <tr><td>C11</td><td>Ask the Archive (added after Assignment 2)</td><td><code>ask.py</code></td><td>Grounded question answering: plan, retrieve from verified records, answer, self-check; refuses guesses, injection and approval requests. Read-only; every call audited.</td></tr>
 </table>
 <table>
@@ -254,16 +255,17 @@ Sections marked <i>not yet done</i> are evidence that has not been collected (st
 <tr><td>5</td><td>Rights statement per item</td><td>Statement and a rights class</td><td>The class drives the rights gate and the Viewer download rule</td></tr>
 <tr><td>6</td><td>Donor contact data separate; HTTPS; encryption at rest; nightly off-site backup</td><td>Not built</td><td>Deployment concerns, listed in <code>SECURITY.md</code></td></tr>
 <tr><td>7</td><td>Drawings only</td><td>Drawings only (design now covers photographs and works records)</td><td>Other media need configurable metadata profiles; not built</td></tr>
-<tr><td>9</td><td>(not in Assignment 2)</td><td>Ask the Archive agent (C11), with its own evaluation of 58 predefined questions</td><td>Added for the applied-AI final step. The default answer writer is a template, so no language model is involved; an optional model is wired but never run live. Passed 58/58 on synthetic data after three defects it exposed were fixed. Not a blind test.</td></tr>
+<tr><td>9</td><td>(not in Assignment 2)</td><td>Ask the Archive agent (C11), with its own evaluation of 70 predefined questions (12 on locomotive facts)</td><td>Added for the applied-AI final step. The default answer writer is a template, so no language model is involved; an optional model is wired but never run live. Passed 58/58 on synthetic data after three defects it exposed were fixed. Not a blind test.</td></tr>
+<tr><td>10</td><td>(not in Assignment 2)</td><td>Locomotive facts layer (C12) and the lost-media framing</td><td>Added in the last revision. Facts have a source URL or archive item and an as-of date instead of an image region. Not yet checked by a person against the sources; the T1 scrapping dates differ between parts of the same source and are kept as a note.</td></tr>
 <tr><td>8</td><td>(not specified)</td><td>Reject-item endpoint; late-conflict reopening; conflict gap in research sets</td><td>Found by running the scripted demo; regression tests added</td></tr>
 </table>
 
 <h2>8. Prototype and How to Run It</h2>
-<p>Repository: <b>[GitHub URL to be added]</b>. Contents: application (<code>roundhouse/</code>), scripts, 115 tests, documentation, and a CI workflow. The generated sample sheets are not committed (they are large); one command creates them. No real drawings, donor details or keys are in the repository.</p>
+<p>Repository: <b>[GitHub URL to be added]</b>. Contents: application (<code>roundhouse/</code>), scripts, 149 tests, documentation, and a CI workflow. The generated sample sheets are not committed (they are large); one command creates them. No real drawings, donor details or keys are in the repository.</p>
 <pre>sudo apt-get install tesseract-ocr poppler-utils     # OCR and PDF support
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 make install        # Flask, Pillow, numpy, requests, pytest
-make test           # 115 tests, about 45 s
+make test           # 149 tests, about 50 s
 make demo           # generate sample sheets, run the scripted walk-through
 make serve          # workbench at http://127.0.0.1:5000
 make eval           # reproduce the measurements in Section 9</pre>
@@ -272,7 +274,7 @@ make eval           # reproduce the measurements in Section 9</pre>
 
 <h2>9. Validation</h2>
 <h3>9.1 Automated tests</h3>
-<p>115 tests cover registration and fixity, quality routing, extraction and rules, review, the authority boundary, relations, search and research sets, export and audit, and one run with real OCR. The tests that matter most for the design are the authority tests (only the Engineer can decide; no other code path writes engineering status; extractor output cannot smuggle a status) and the traceability tests (no region, no verification).</p>
+<p>149 tests cover registration and fixity, quality routing, extraction and rules, review, the authority boundary, relations, search and research sets, export and audit, and one run with real OCR. The tests that matter most for the design are the authority tests (only the Engineer can decide; no other code path writes engineering status; extractor output cannot smuggle a status) and the traceability tests (no region, no verification).</p>
 <h3>9.2 Measurements on generated data</h3>
 <p>Data: 78 sheets from a seeded generator (50 base, 8 duplicates, 6 revisions, 10 poor scans, 4 conflict sheets) with a generated answer key.</p>
 <table>

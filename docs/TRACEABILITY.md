@@ -2,7 +2,7 @@
 
 Requirement IDs and expected evidence come from Assignment 2. **Status** has three values:
 
-- **Implemented and tested**: code exists and an automated test passes (`make test`, 115 tests).
+- **Implemented and tested**: code exists and an automated test passes (`make test`, 149 tests).
 - **Measured on synthetic data**: also measured by `make eval`; the number is not evidence about real drawings.
 - **Not done / needs a person**: not built, or needs a study that only the author can run.
 
@@ -40,9 +40,19 @@ New requirement **FR-14** (not in Assignment 2): *answer plain-language question
 
 | Req | Behaviour | Code | Tests | Status |
 |---|---|---|---|---|
-| FR-14 | Plan, retrieve, answer, self-check; verified-only evidence; refusal on no evidence, injection, write and approval requests; trace and audit | `ask.py`, `POST /ask`, `cli ask`, workbench Ask tab | `tests/test_ask.py` (32 tests) | Implemented and tested; 58/58 on `scripts/evaluate_ask.py` (synthetic data, author-written questions, not a blind test) |
+| FR-14 | Plan, retrieve, answer, self-check; verified-only evidence; refusal on no evidence, injection, write and approval requests; trace and audit | `ask.py`, `POST /ask`, `cli ask`, workbench Ask tab | `tests/test_ask.py` (32 tests) | Implemented and tested; 70/70 on `scripts/evaluate_ask.py` (synthetic data, author-written questions, not a blind test) |
 
 It reuses NFR-02 (every cited record keeps its region), NFR-03 (no unreviewed data), NFR-04 (no approval claim; no write path) and NFR-07 (locked records are not quoted).
+
+## Added after Assignment 2: locomotive facts (data bank for lost media)
+
+New requirement **FR-15** (not in Assignment 2): *store sourced, dated facts about steam locomotives (location, wheel arrangement, builder, year, owner, status); show the wheel arrangement; flag classes with no survivors; keep every fact a candidate until a curator verifies it; hide sensitive locations from other roles.*
+
+| Req | Behaviour | Code | Tests | Status |
+|---|---|---|---|---|
+| FR-15 | Source and as-of date required; Whyte validated; candidate vs verified; correction supersedes; sensitive facts Curator/Engineer/Admin only; lost flag; related drawings by class; Ask answers from verified facts only | `locomotives.py`, `/locomotives*`, `/loco-facts/*`, Locomotives tab, `cli loco-seed`, `ask._ask_locomotive` | `tests/test_locomotives.py` (34 tests) | Implemented and tested; 12/12 locomotive cases in `evaluate_ask.py` (author-written, not blind). **Facts were read from public web pages by the assistant and are unreviewed candidates until a curator checks them against the sources.** |
+
+Reuses K3 (curator verification), K4 (verified-only), K5 (no approval claims) and NFR-04. Not done: a real source check by a person, automatic re-checking of stale as-of dates, images of locomotives.
 
 ## Controls to requirements
 

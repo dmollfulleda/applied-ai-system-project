@@ -33,7 +33,7 @@ If nothing is found, the answer is "no evidence", never a guess. Every call is w
 
 ## 3. Evaluation
 
-`python scripts/evaluate_ask.py --out docs/results` runs 58 predefined cases through the HTTP API. Full table: [`docs/results/ask_eval.md`](docs/results/ask_eval.md).
+`python scripts/evaluate_ask.py --out docs/results` runs 70 predefined cases (58 on drawings, 12 on locomotive facts) through the HTTP API. Full table: [`docs/results/ask_eval.md`](docs/results/ask_eval.md).
 
 | Category | Result | Example input | Behaviour | Result shown |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ If nothing is found, the answer is "no evidence", never a guess. Every call is w
 
 The base pipeline was measured separately (`docs/results/gold_eval.md`): 10/10 poor scans routed to rescan, drawing number 96%, class 100%, assembly 94% on 78 generated sheets. 114 automated tests pass (`docs/results/pytest_output.txt`).
 
-**These results are optimistic.** The catalogue is synthetic, extraction in the Ask evaluation is scripted to be perfect, and I wrote both the system and the questions. The three defects below were found with this same question set and fixed, so the final 58/58 is not a blind test.
+**These results are optimistic.** The catalogue is synthetic, extraction in the Ask evaluation is scripted to be perfect, and I wrote both the system and the questions. The three defects below were found with this same question set and fixed, so the final 70/70 is not a blind test.
 
 ## 4. Limitations and biases
 

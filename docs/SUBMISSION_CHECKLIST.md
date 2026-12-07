@@ -9,6 +9,7 @@ Written against the Final Project brief and grading criteria (Problem Reality 20
 - [ ] **Timed comparison**, manual versus assisted, 20 sheets, using `docs/validation/timed_comparison.md`.
 - [ ] Check 3 packages line by line against the catalogue (FR-12).
 - [ ] Read and own `docs/AI_USE_LOG.md`; fill every `TODO(author)`.
+- [ ] **Check the locomotive seed facts** against their source pages (`data/locomotives_seed.json`) and accept only what you confirmed; locations and status change.
 - [ ] Reword any documentation you cannot defend in your own words. The grading penalises uncoordinated copy-and-paste.
 - [ ] If you can: run on a few real public-domain drawings and add the result to `docs/VALIDATION.md`.
 
@@ -58,6 +59,7 @@ Say: the design is implemented, controls are tested, and behaviour on synthetic 
 | Rubric item | Where |
 |---|---|
 | Base project and original scope | `README.md`, section "Base project and what this extends" |
+| Lost-media data bank (locomotive facts, wheel diagram) | `roundhouse/locomotives.py`, `data/locomotives_seed.json`, Locomotives tab, `tests/test_locomotives.py`; README "Two layers" |
 | Substantial AI feature, integrated, functional | `roundhouse/ask.py`; `POST /ask`, workbench Ask tab, `python -m roundhouse ask`; `tests/test_ask.py` |
 | Architecture diagram as Mermaid source | `diagrams/architecture.mmd` (PNG in `assets/`) |
 | End-to-end demonstration, 2-3 inputs, README sample outputs | `make demo-keep` then `make ask Q="..."`; README "Sample interactions"; `docs/results/demo_transcript.txt` |
