@@ -34,7 +34,8 @@
       "request": "launch",
       "module": "pytest",
       "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal"
+      "console": "integratedTerminal",
+      "preLaunchTask": "Install requirements"
     },
     {
       "name": "4. Full demo walkthrough (drawings, review, Ask, locomotives)",

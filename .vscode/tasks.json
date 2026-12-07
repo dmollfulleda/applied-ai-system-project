@@ -2,17 +2,30 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Install requirements",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "pip", "install", "-r", "requirements.txt"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
       "label": "Load demo locomotive data",
-      "type": "shell",
-      "command": "python -m roundhouse loco-seed --accept-for-demo",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "roundhouse", "loco-seed", "--accept-for-demo"],
+      "dependsOn": ["Install requirements"],
       "options": { "cwd": "${workspaceFolder}", "env": { "ROUNDHOUSE_DATA": "${workspaceFolder}/var/vscode" } },
       "presentation": { "reveal": "silent" },
       "problemMatcher": []
     },
     {
       "label": "Generate synthetic drawings",
-      "type": "shell",
-      "command": "python scripts/make_synthetic_data.py data/synthetic",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": ["scripts/make_synthetic_data.py", "data/synthetic"],
+      "dependsOn": ["Install requirements"],
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "silent" },
       "problemMatcher": []
